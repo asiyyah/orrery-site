@@ -105,7 +105,7 @@ h2.title .serif{display:block;font-size:1.1em;line-height:1.05;color:var(--ink)}
 }
 
 /* ---------- Hero ---------- */
-.hero{padding-top:150px;padding-bottom:44px;text-align:center;overflow:hidden}
+.hero{padding-top:150px;padding-bottom:96px;text-align:center;overflow:hidden}
 .hero .rail{bottom:0}
 .hero-label{position:absolute;left:var(--pl);top:96px;margin:0;color:var(--ink-soft)}
 .hero .stop.first{top:96px}
@@ -120,6 +120,17 @@ h2.title .serif{display:block;font-size:1.1em;line-height:1.05;color:var(--ink)}
 .tags{position:absolute;inset:0;pointer-events:none}
 .tag{position:absolute;font-family:var(--mono);font-size:11px;font-weight:500;letter-spacing:.06em;padding:5px 9px;background:var(--surface);border:1px solid var(--ink);color:var(--ink);white-space:nowrap}
 .tag.amber{background:var(--amber-tint);border-color:var(--amber-strong);color:var(--amber-strong)}
+.js .tag{opacity:0;transform:translateY(6px);transition:opacity 250ms var(--ease-out),transform 250ms var(--ease-out)}
+.js .tag.on{opacity:1;transform:none}
+.tag .tt{display:inline-block;transition:filter 120ms ease,opacity 120ms ease}
+.tag.swap .tt{filter:blur(2px);opacity:.3}
+.js .tag-lines .ln{stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset 500ms var(--ease-in-out)}
+.js .tag-lines .on .ln{stroke-dashoffset:0}
+.js .tag-lines .dot{opacity:0;transition:opacity 200ms ease}
+.js .tag-lines .on .dot{opacity:.85}
+.tag-lines .ping{fill:none;stroke-width:1.2;opacity:0;transform-box:fill-box;transform-origin:center}
+.tag-lines .ping.go{animation:ping 700ms var(--ease-out)}
+@keyframes ping{0%{opacity:.7;transform:scale(1)}100%{opacity:0;transform:scale(3.2)}}
 .tag-lines{position:absolute;inset:0;overflow:visible;pointer-events:none}
 .branch{position:absolute;pointer-events:none;overflow:visible}
 .live{position:absolute;font-family:var(--mono);font-size:11px;font-weight:500;letter-spacing:.08em;color:var(--ink-soft)}
@@ -423,6 +434,57 @@ footer{border-top:1px solid var(--grid);padding:64px var(--pr) 40px var(--pl)}
 .legal{margin-top:48px;padding-top:24px;border-top:1px solid var(--grid);color:var(--ink-soft);font-size:13px}
 @media (max-width:860px){footer{padding:40px 20px 32px}.f-top{flex-direction:column}.f-cols{gap:24px}.f-cols div{width:auto;flex:1}}
 
+/* ---------- For teams: platform overview ---------- */
+.overview{display:grid;grid-template-columns:minmax(0,460px) minmax(0,1fr);gap:64px;margin-top:64px;align-items:start}
+.team-list{list-style:none;margin:0;padding:0;border-bottom:1px solid var(--grid)}
+.titem{position:relative;padding:32px 0;border-top:1px solid var(--grid);min-height:34vh;cursor:pointer}
+.titem .tl{display:block;color:var(--ink-ghost);transition:color 250ms ease}
+.titem h3{margin:14px 0 12px;font-size:28px;line-height:1.2;font-weight:500;letter-spacing:-.01em;color:var(--ink-ghost);transition:color 250ms ease}
+.titem p{margin:0 0 18px;color:var(--ink-ghost);transition:color 250ms ease}
+.titem .link{color:var(--ink-ghost);transition:color 250ms ease}
+.titem.on .tl{color:var(--amber-strong)}
+.titem.on h3{color:var(--ink)}
+.titem.on p{color:var(--ink-soft)}
+.titem.on .link{color:var(--ink)}
+.titem .stop.minor{top:36px}
+.tvis-col{position:sticky;top:calc(72px + 8vh)}
+.tvis-stack{display:grid}
+.tpanel{grid-area:1/1;background:var(--p-canvas);border:1px solid var(--grid);border-radius:16px;padding:24px 28px 28px;opacity:0;transform:translateY(8px);filter:blur(2px);visibility:hidden;transition:opacity 250ms var(--ease-out),transform 250ms var(--ease-out),filter 250ms var(--ease-out),visibility 0s 250ms}
+.tpanel.on{opacity:1;transform:none;filter:none;visibility:visible;transition:opacity 250ms var(--ease-out),transform 250ms var(--ease-out),filter 250ms var(--ease-out),visibility 0s}
+.tp-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;color:var(--ink-soft)}
+.prog{display:flex;gap:6px}
+.prog i{display:block;width:12px;height:3px;border-radius:2px;background:var(--grid)}
+.prog i.on{width:28px;background:var(--amber)}
+.tpanel .card{padding:18px 20px}
+.cstats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:8px 0 16px;padding-bottom:16px;border-bottom:1px solid var(--p-line);font-size:12px;color:var(--p-muted)}
+.cstats b{display:block;font-size:24px;font-weight:600;color:var(--p-text);margin:2px 0}
+.msub{font-weight:500;font-size:13px;margin:0 0 10px}
+.mrow{display:grid;grid-template-columns:140px 1fr 96px;gap:12px;align-items:center;font-size:12px;padding:6px 0}
+.mrow small{color:var(--p-muted);font-size:11px;text-align:right}
+.mbar{display:flex;height:8px;border-radius:4px;background:var(--p-canvas);overflow:hidden}
+.mbar i{display:block;height:100%;background:var(--on)}
+.mbar i.l{width:8px;background:var(--late)}
+.tvis-inline{display:none}
+.js .titem .tl,.js .titem h3,.js .titem p,.js .titem .link{}
+.nojs .titem .tl{color:var(--amber-strong)}.nojs .titem h3{color:var(--ink)}.nojs .titem p{color:var(--ink-soft)}
+@media (max-width:860px){
+  .overview{grid-template-columns:1fr;gap:0;margin-top:40px}
+  .tvis-col{display:none}
+  .titem{min-height:0;cursor:default;padding:28px 0}
+  .titem .tl{color:var(--amber-strong)}.titem h3{color:var(--ink);font-size:22px}.titem p{color:var(--ink-soft)}.titem .link{color:var(--ink)}
+  .titem .stop.minor{top:33px}
+  .tvis-inline{display:block;margin-top:20px}
+  .tvis-inline .tpanel{opacity:1;transform:none;filter:none;visibility:visible;padding:16px}
+  .tvis-inline .tp-top{margin-bottom:12px}
+  .tvis-inline .prog{display:none}
+  .tvis-inline .card{overflow-x:auto}
+  .tvis-inline .trip{grid-template-columns:1fr}
+  .tvis-inline .axis,.tvis-inline .journey{display:none}
+  .tvis-inline .facts,.tvis-inline .cstats{grid-template-columns:1fr}
+  .tvis-inline .mrow{grid-template-columns:110px 1fr}
+  .tvis-inline .mrow small{display:none}
+}
+
 /* hero intro draw + reduced motion overrides */
 .intro .fen-grey{stroke-dasharray:1;stroke-dashoffset:1;animation:draw 700ms .4s var(--ease-in-out) forwards}
 .intro .fen-amber{stroke-dasharray:1;stroke-dashoffset:1;animation:draw 1400ms 1.1s var(--ease-in-out) forwards}
@@ -581,9 +643,9 @@ footer{border-top:1px solid var(--grid);padding:64px var(--pr) 40px var(--pl)}
     </div>
     <div class="tags" aria-hidden="true">
       <svg class="tag-lines"></svg>
-      <span class="tag amber" data-t="hold">FEN-0412 · LATE +2 DAYS</span>
-      <span class="tag hide-sm" data-t="rot">ORRU 204719 3 · ROTTERDAM 16 DEC</span>
-      <span class="tag hide-sm" data-t="plus4">+4 ROUTES · ALL ON TIME</span>
+      <span class="tag amber" data-t="hold"><span class="tt">FEN-0412 · LATE +2 DAYS</span></span>
+      <span class="tag hide-sm" data-t="rot"><span class="tt">ORRU 204719 3 · ROTTERDAM 16 DEC</span></span>
+      <span class="tag hide-sm" data-t="plus4"><span class="tt">+4 ROUTES · ALL ON TIME</span></span>
     </div>
   </div>
 </section>
@@ -738,23 +800,60 @@ footer{border-top:1px solid var(--grid);padding:64px var(--pr) 40px var(--pl)}
   <span class="rail" aria-hidden="true"><span class="rail-fill"></span></span><span class="stop" aria-hidden="true"></span>
   <p class="label mono" data-type>05 — For teams</p>
   <h2 class="title" id="teams-h">Built for the people who keep<span class="serif">the network moving.</span></h2>
-  <div class="team-rows">
-    <div class="team"><span class="stop minor" aria-hidden="true"></span>
-      <div class="txt"><span class="mono">05.1 — For network planners</span><h3>Catch delays before customers call.</h3><p>The network view shows only the routes running late. Four clicks later you know which customers need a call.</p><a class="link" href="#demo">See the network view <svg class="i" aria-hidden="true"><use href="#i-arrow-right"/></svg></a></div>
-      <div class="tmini" aria-hidden="true"><span class="mono">FEN · trips</span>
-        <div class="tbar"><div class="track" style="--s:50%"></div><small>Waiting at Colombo</small></div>
-        <div class="tbar"><div class="track" style="--s:38%"></div><small>Heading to Colombo</small></div>
-        <div class="tbar"><div class="track" style="--s:62%"></div><small>Left Colombo</small></div></div>
-    </div>
-    <div class="team"><span class="stop minor" aria-hidden="true"></span>
-      <div class="txt"><span class="mono">05.2 — For customer service</span><h3>Answer “where’s my container?” in one sentence.</h3><p>Type a container number and get its route, last port and expected arrival as a sentence you can read out on the phone.</p><a class="link" href="#demo" data-jump="3">See the container view <svg class="i" aria-hidden="true"><use href="#i-arrow-right"/></svg></a></div>
-      <div class="tmini"><span class="mono" style="color:var(--ink-soft)">The short answer</span><p class="short">Late by 2 days. Its ship is waiting off Colombo. It should now reach Rotterdam on 16 December.</p>
-        <button class="copy-btn" type="button" data-copy="Late by 2 days. Its ship is waiting off Colombo. It should now reach Rotterdam on 16 December."><svg class="i" aria-hidden="true"><use href="#i-copy"/></svg><span>Copy answer for the customer</span></button></div>
-    </div>
-    <div class="team"><span class="stop minor" aria-hidden="true"></span>
-      <div class="txt"><span class="mono">05.3 — For the co-op board</span><h3>One shared picture across every member.</h3><p>Every member carrier sees the same routes and the same statuses, so board meetings start from facts, not spreadsheets.</p><a class="link" href="#cta">See how sharing works <svg class="i" aria-hidden="true"><use href="#i-arrow-right"/></svg></a></div>
-      <div class="tmini" aria-hidden="true"><span class="mono" style="color:var(--ink-soft)">This week, across the co-op</span>
-        <div class="stat"><small>Port problems</small><b>1</b></div><div class="stat"><small>Trips caught</small><b>3 of 214</b></div><div class="stat"><small>Customers warned before they called</small><b>2 of 2</b></div></div>
+  <div class="overview">
+    <ol class="team-list">
+      <li class="titem on" data-i="0"><span class="stop minor" aria-hidden="true"></span>
+        <span class="mono tl">05.1 — For network planners</span><h3>Catch delays before customers call.</h3>
+        <p>The network view shows only the routes running late. Four clicks later you know which customers need a call.</p>
+        <a class="link" href="#demo">See the network view <svg class="i" aria-hidden="true"><use href="#i-arrow-right"/></svg></a>
+        <div class="tvis-inline" aria-hidden="true"></div></li>
+      <li class="titem" data-i="1"><span class="stop minor" aria-hidden="true"></span>
+        <span class="mono tl">05.2 — For customer service</span><h3>Answer “where’s my container?” in one sentence.</h3>
+        <p>Type a container number and get its route, last port and expected arrival as a sentence you can read out on the phone.</p>
+        <a class="link" href="#demo" data-jump="3">See the container view <svg class="i" aria-hidden="true"><use href="#i-arrow-right"/></svg></a>
+        <div class="tvis-inline" aria-hidden="true"></div></li>
+      <li class="titem" data-i="2"><span class="stop minor" aria-hidden="true"></span>
+        <span class="mono tl">05.3 — For the co-op board</span><h3>One shared picture across every member.</h3>
+        <p>Every member carrier sees the same routes and the same statuses, so board meetings start from facts, not spreadsheets.</p>
+        <a class="link" href="#cta">See how sharing works <svg class="i" aria-hidden="true"><use href="#i-arrow-right"/></svg></a>
+        <div class="tvis-inline" aria-hidden="true"></div></li>
+    </ol>
+    <div class="tvis-col">
+      <div class="tvis-stack" aria-hidden="true">
+        <div class="tpanel on" data-i="0">
+          <div class="tp-top"><span class="mono">Route FEN · 3 of 11 trips late</span><span class="prog"><i class="on"></i><i></i><i></i></span></div>
+          <div class="card p">
+            <div class="card-h"><b>Trips on this route</b><span class="note">Late trips first, then by departure</span></div>
+            <div class="axis"><span>Shanghai</span><span>Ningbo</span><span>Singapore</span><span class="hold">Colombo</span><span>Port Said</span><span>Algeciras</span><span>Rotterdam</span><span>Hamburg</span></div>
+            <div class="trip"><div><div class="id">FEN-0412 <span class="badge late"><svg class="i"><use href="#i-status-late"/></svg>Late · +2 days</span></div><small>MV Kestrel Bay · berth expected 1 Dec</small><small>Rotterdam: was 14 Dec, now 16 Dec</small></div><div><div class="bar" style="--s:44%"></div><div class="bar-l">Waiting at Colombo</div></div></div>
+            <div class="trip"><div><div class="id">FEN-0415 <span class="badge late"><svg class="i"><use href="#i-status-late"/></svg>Late · +2 days</span></div><small>MV Harlow Strait · about 2 days’ wait</small><small>Rotterdam: was 19 Dec, now 21 Dec</small></div><div><div class="bar" style="--s:36%"></div><div class="bar-l">Heading to Colombo</div></div></div>
+            <div class="trip"><div><div class="id">FEN-0409 <span class="badge late"><svg class="i"><use href="#i-status-late"/></svg>Late · +1 day</span></div><small>MV Saltmarsh · sailing to Port Said</small><small>Rotterdam: was 9 Dec, now 10 Dec</small></div><div><div class="bar" style="--s:56%"></div><div class="bar-l">Left Colombo</div></div></div>
+            <div class="more"><span class="badge on"><svg class="i"><use href="#i-status-on-time"/></svg>+8 trips</span>all on time · next arrival Hamburg 6 Dec</div>
+          </div>
+        </div>
+        <div class="tpanel" data-i="1">
+          <div class="tp-top"><span class="mono">ORRU 204719 3 · Halden Home Goods</span><span class="prog"><i></i><i class="on"></i><i></i></span></div>
+          <div class="card p">
+            <div class="card-h"><span class="mono" style="font-size:10px;color:var(--p-muted)">The short answer</span><button class="copy-btn" type="button" tabindex="-1" data-copy="Late by 2 days. Its ship is waiting off Colombo because the port is congested. It should now reach Rotterdam on 16 December instead of 14 December."><svg class="i" aria-hidden="true"><use href="#i-copy"/></svg><span>Copy answer for the customer</span></button></div>
+            <p class="answer">Late by 2 days. Its ship is waiting off Colombo because the port is congested. It should now reach Rotterdam on 16 December instead of 14 December.</p>
+            <div class="facts"><div>Where it is now<b>MV Kestrel Bay, off Colombo</b>Since 29 Nov</div><div>New arrival<b>Rotterdam, 16 Dec</b>Was 14 Dec</div><div>Ready to collect<b>17 Dec</b>Was 15 Dec</div></div>
+            <div class="journey"><div>Loaded<b>Shanghai</b>18 Nov</div><div>Sailed via<b>Singapore</b>24 Nov</div><div class="h">Waiting off<b>Colombo</b>Here now</div><div class="f">Unloaded<b>Rotterdam</b>16 Dec</div><div class="f">Ready<b>Collect</b>17 Dec</div></div>
+          </div>
+        </div>
+        <div class="tpanel" data-i="2">
+          <div class="tp-top"><span class="mono">Co-op view · shared by 5 members</span><span class="prog"><i></i><i></i><i class="on"></i></span></div>
+          <div class="card p">
+            <div class="card-h"><b style="font-size:16px">This week, across the co-op</b></div>
+            <div class="cstats"><div>Port problems<b>1</b>Colombo</div><div>Trips caught early<b>3 of 214</b>before a customer asked</div><div>Customers warned first<b>2 of 2</b>both in Rotterdam</div></div>
+            <p class="msub">Same statuses for every member</p>
+            <div class="mrow"><span>Tidewell Line</span><span class="mbar"><i style="width:58%"></i><i class="l"></i></span><small>62 trips · 1 late</small></div>
+            <div class="mrow"><span>Harbourne Freight</span><span class="mbar"><i style="width:45%"></i><i class="l"></i></span><small>48 trips · 1 late</small></div>
+            <div class="mrow"><span>Saltmarsh Shipping</span><span class="mbar"><i style="width:38%"></i><i class="l"></i></span><small>41 trips · 1 late</small></div>
+            <div class="mrow"><span>Kestrel Maritime</span><span class="mbar"><i style="width:35%"></i></span><small>37 trips</small></div>
+            <div class="mrow"><span>Ferrow Lines</span><span class="mbar"><i style="width:24%"></i></span><small>26 trips</small></div>
+          </div>
+        </div>
+      </div>
     </div>
   </div>
 </section>
@@ -848,7 +947,8 @@ function placeTags(){
     const cand=[[x,y+th/2],[x+tw,y+th/2],[x+24,y],[x+24,y+th],[x+tw-24,y],[x+tw-24,y+th]];
     let best=cand[0],bd=1e9; for(const c of cand){ const d=Math.hypot(c[0]-g.cx,c[1]-g.cy); if(d<bd){bd=d;best=c;} }
     const gx=clamp(g.cx,wr.x+4,wr.x+wr.w-4), gy=clamp(g.cy,wr.y+4,wr.y+wr.h-4);
-    lines.push(`<path d="M${best[0]} ${best[1]}L${gx} ${gy}" stroke="${k==='hold'?'#9a6400':'#6a6c72'}" stroke-width="1" opacity=".7"/><circle cx="${gx}" cy="${gy}" r="3" fill="${k==='hold'?'#9a6400':'#6a6c72'}" opacity=".8"/>`);
+    const col=k==='hold'?'#9a6400':'#6a6c72';
+    lines.push(`<g data-k="${k}" class="${t.classList.contains('on')?'on':''}"><path class="ln" pathLength="1" d="M${gx} ${gy}L${best[0]} ${best[1]}" stroke="${col}" stroke-width="1" opacity=".7"/><circle class="dot" cx="${gx}" cy="${gy}" r="3" fill="${col}"/><circle class="ping" cx="${gx}" cy="${gy}" r="3" stroke="${col}"/></g>`);
   });
   $('.tag-lines',stage).innerHTML=lines.join('');
 }
@@ -863,6 +963,21 @@ function placeBranch(){
   live.style.left=(railX+16)+'px'; live.style.top=(by-22)+'px'; live.style.display=isSm()?'none':'';
 }
 window.addEventListener('resize',()=>{ layoutHero(); positionStops(); });
+/* ---- hero tags: lines draw from the data out to the tag, then the tag types in; then they refresh in turn ---- */
+const TAGTXT={hold:['FEN-0412 · LATE +2 DAYS','BERTH EXPECTED 1 DEC','3 OF 11 TRIPS LATE'],rot:['ORRU 204719 3 · ROTTERDAM 16 DEC','HALDEN HOME GOODS · WAS 14 DEC'],plus4:['+4 ROUTES · ALL ON TIME','AGX · AMX · ISX · GEX ON TIME']};
+const tagEls=$$('.tag',stage);
+tagEls.forEach(t=>{ const tt=$('.tt',t), list=TAGTXT[t.dataset.t]; let w=0; list.forEach(s=>{ tt.textContent=s; w=Math.max(w,t.offsetWidth); }); tt.textContent=list[0]; if(w) t.style.width=w+'px'; t.dataset.n='0'; });
+function typeText(el,s,ms){ return new Promise(res=>{ if(RM){ el.textContent=s; res(); return; } let i=0; el.textContent=''; const iv=setInterval(()=>{ el.textContent=s.slice(0,++i); if(i>=s.length){ clearInterval(iv); res(); } },ms); }); }
+const lineG=k=>$(`.tag-lines g[data-k="${k}"]`,stage);
+const wait=ms=>new Promise(r=>setTimeout(r,RM?0:ms));
+async function showTag(t){ const g=lineG(t.dataset.t); if(g) g.classList.add('on'); await wait(450); t.classList.add('on'); const tt=$('.tt',t); await typeText(tt,TAGTXT[t.dataset.t][0],18); }
+let heroVisible=true; new IntersectionObserver(es=>{ heroVisible=es[0].isIntersecting; },{threshold:.15}).observe(stage);
+async function refreshTag(t){ const k=t.dataset.t, list=TAGTXT[k]; const n=(+t.dataset.n+1)%list.length; t.dataset.n=n; const g=lineG(k); if(g){ const p=$('.ping',g); p.classList.remove('go'); void p.getBBox(); p.classList.add('go'); } t.classList.add('swap'); await wait(120); t.classList.remove('swap'); await typeText($('.tt',t),list[n],16); }
+(async function runTags(){ const visible=tagEls.filter(t=>t.style.display!=='none');
+  if(RM){ tagEls.forEach(t=>t.classList.add('on')); $$('.tag-lines g',stage).forEach(g=>g.classList.add('on')); return; }
+  await wait(2500); for (const t of tagEls){ if(t.style.display==='none') continue; await showTag(t); await wait(250); }
+  let i=0; setInterval(()=>{ if(!heroVisible||document.hidden) return; const vis=tagEls.filter(t=>t.style.display!=='none'); if(!vis.length) return; refreshTag(vis[i++%vis.length]); },3800);
+})();
 if(document.fonts) document.fonts.ready.then(()=>{ layoutHero(); positionStops(); });
 
 /* ---- rails, stops, typed labels ---- */
@@ -870,7 +985,7 @@ const secs=$$('.sec');
 function positionStops(){
   secs.forEach(s=>{ const st=[...s.children].find(c=>c.classList&&c.classList.contains('stop')&&!c.classList.contains('first')&&!c.classList.contains('end')); const lab=$('.label',s);
     if(st&&lab){ st.style.top=(lab.offsetTop+lab.offsetHeight/2-7)+'px'; } });
-  $$('.team').forEach(t=>{ const st=$('.stop.minor',t), m=$('.mono',t); if(!st||!m) return; const tl=t.getBoundingClientRect(), ml=m.getBoundingClientRect(), sec=t.closest('.sec').getBoundingClientRect(); const railX=parseFloat(getComputedStyle(t.closest('.sec').querySelector('.rail')).left); st.style.left=(railX-4-(tl.left-sec.left))+'px'; st.style.top=(ml.top-tl.top+ml.height/2-5)+'px'; });
+  $$('.titem').forEach(t=>{ const st=$('.stop.minor',t), m=$('.tl',t); if(!st||!m) return; const tl=t.getBoundingClientRect(), ml=m.getBoundingClientRect(), sec=t.closest('.sec').getBoundingClientRect(); const railX=parseFloat(getComputedStyle(t.closest('.sec').querySelector('.rail')).left); st.style.left=(railX-4-(tl.left-sec.left))+'px'; st.style.top=(ml.top-tl.top+ml.height/2-5)+'px'; });
   const cta=$('.cta'), end=$('.stop.end',cta), lab=$('.label',cta);
   if(lab){ end.style.top=(lab.offsetTop+lab.offsetHeight/2-7)+'px'; $('.rail',cta).style.height=(lab.offsetTop+lab.offsetHeight/2)+'px'; }
 }
@@ -936,6 +1051,11 @@ if(demoDiag){ const view=$('.view'); const tip=document.createElement('div'); ti
     g.addEventListener('keydown',e=>{ if((e.key==='Enter'||e.key===' ')&&g.dataset.go){ e.preventDefault(); goStep(1,'key');} });
     if(g.dataset.go) g.addEventListener('click',()=>goStep(1)); }); }
 
+/* ---- teams overview ---- */
+const titems=$$('.titem'), tpanels=$$('.tvis-stack .tpanel');
+titems.forEach((it,i)=>{ const c=tpanels[i].cloneNode(true); c.classList.add('on'); $('.tvis-inline',it).appendChild(c); });
+let tcur=0; function setTeam(i){ if(i===tcur) return; tcur=i; titems.forEach((t,j)=>t.classList.toggle('on',j===i)); tpanels.forEach((p,j)=>p.classList.toggle('on',j===i)); }
+titems.forEach((it,i)=>it.addEventListener('click',e=>{ if(isSm()||e.target.closest('a')) return; const y=it.getBoundingClientRect().top+window.scrollY-vh()*.38; window.scrollTo({top:y,behavior:RM?'auto':'smooth'}); setTeam(i); }));
 /* ---- copy ---- */
 const live=document.createElement('div'); live.className='sr'; live.setAttribute('aria-live','polite'); document.body.appendChild(live);
 $$('[data-copy]').forEach(b=>b.addEventListener('click',async()=>{ try{ await navigator.clipboard.writeText(b.dataset.copy); }catch(e){} const sp=$('span',b), u=$('use',b); const old=b.dataset.label||(b.dataset.label=sp.textContent); const swap=(txt,icon,done)=>{ b.classList.add('swap'); setTimeout(()=>{ sp.textContent=txt; u.setAttribute('href',icon); b.classList.toggle('done',done); b.classList.remove('swap'); },RM?0:100); }; swap('Copied','#i-check',true); live.textContent='Answer copied to the clipboard.'; clearTimeout(b._t); b._t=setTimeout(()=>swap(old,'#i-copy',false),2000); }));
@@ -950,6 +1070,7 @@ function onScroll(){ ticking=false; const H=vh();
     $$('.stop.minor',s).forEach(m=>{ if(m.getBoundingClientRect().top<H*.6) m.classList.add('on'); }); });
   const cl=$('.cta .label[data-type]'); if(cl&&cl.getBoundingClientRect().top<H*.75) typeIn(cl);
   if(words.length&&!RM){ const r=rv.getBoundingClientRect(); const p=clamp((H*.8-r.top)/(r.height+H*.3),0,1); const n=Math.round(p*words.length); words.forEach((w,i)=>w.classList.toggle('on',i<n)); }
+  if(!isSm()){ let a=0; titems.forEach((t,i)=>{ if(t.getBoundingClientRect().top<H*.5) a=i; }); setTeam(a); }
   if(how&&!RM){ const ol=$('.levels:not(.lbl2)',how).getBoundingClientRect(); const p=clamp((H*.62-ol.top)/ol.height,0,.999); const a=ol.top<H*.62?Math.floor(p*4):-1; levels.forEach(l=>l.classList.toggle('on',+l.dataset.l<=a)); ads.forEach(d=>d.classList.toggle('on',+d.dataset.l<=a)); }
   if(pinned()){ const d=window.scrollY+navH()-trackTop(), L=stepLen()*H; const i=d<L?0:d<2*L?1:d<3*L?2:3; if(d>-H) setStep(i);
     const f=clamp((d-(3*L+.3*H))/(.3*H),0,1); sticky.style.opacity=(1-.4*f).toFixed(2); }
