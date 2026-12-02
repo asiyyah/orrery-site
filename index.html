@@ -120,11 +120,13 @@ h2.title .serif{display:block}
 .tags{position:absolute;inset:0;pointer-events:none}
 .tag{position:absolute;font-family:var(--mono);font-size:11px;font-weight:500;letter-spacing:.06em;padding:5px 9px;background:var(--surface);border:1px solid var(--ink);color:var(--ink);white-space:nowrap}
 .tag.amber{background:var(--amber-tint);border-color:var(--amber-strong);color:var(--amber-strong)}
-.js .tag{opacity:0;transform:translateY(6px);transition:opacity 250ms var(--ease-out),transform 250ms var(--ease-out)}
-.js .tag.on{opacity:1;transform:none}
+.tag{transform:translateY(var(--dy,0px))}
+.js .tag{opacity:0;transform:translateY(calc(var(--dy,0px) + 6px));transition:opacity 180ms var(--ease-out),transform 180ms var(--ease-out)}
+.js .tag.on{opacity:1;transform:translateY(var(--dy,0px));transition:opacity 250ms var(--ease-out),transform 250ms var(--ease-out)}
 .tag .tt{display:inline-block;transition:filter 120ms ease,opacity 120ms ease}
 .tag.swap .tt{filter:blur(2px);opacity:.3}
-.js .tag-lines .ln{stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset 500ms var(--ease-in-out)}
+.js .tag-lines .ln{stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset 350ms var(--ease-in-out)}
+.js .tag-lines .on .ln{transition:stroke-dashoffset 450ms var(--ease-in-out)}
 .js .tag-lines .on .ln{stroke-dashoffset:0}
 .js .tag-lines .dot{opacity:0;transition:opacity 200ms ease}
 .js .tag-lines .on .dot{opacity:.85}
@@ -931,27 +933,29 @@ function layoutHero(){
   placeTags(); placeBranch();
 }
 function rel(el){ const r=el.getBoundingClientRect(), s=stage.getBoundingClientRect(); return {x:r.left-s.left,y:r.top-s.top,w:r.width,h:r.height,cx:r.left-s.left+r.width/2,cy:r.top-s.top+r.height/2}; }
+const TAGS={hold:{x:-152,y:276,sel:'.holdup',col:'#9a6400',drift:-.06,txt:['FEN-0412 · LATE +2 DAYS','BERTH EXPECTED 1 DEC','3 OF 11 TRIPS LATE']},
+ rot:{x:977,y:36,sel:'.rot',col:'#6a6c72',drift:-.1,txt:['ORRU 204719 3 · ROTTERDAM 16 DEC','HALDEN HOME GOODS · WAS 14 DEC']},
+ plus4:{x:1040,y:448,sel:'.plus4',col:'#6a6c72',drift:-.04,txt:['+4 ROUTES · ALL ON TIME','AGX · AMX · ISX · GEX ON TIME']}};
+const geo={};
 function placeTags(){
-  const W=stage.clientWidth, wr=rel(win), wide=window.innerWidth>=1280, sm=isSm();
-  const tgt={hold:$('.holdup',inner), rot:$('.rot',inner), plus4:$('.plus4',inner)};
-  const lines=[];
-  $$('.tag',stage).forEach(t=>{
-    const k=t.dataset.t, g=rel(tgt[k]); let x,y;
-    const u=W/1056;
-    if(k==='hold'){ if(wide){x=-152;y=276*u;} else {x=0;y=wr.h+20;} }
-    if(k==='rot'){ x=977*u; y=36*u; t.style.display=wide?'':'none'; }
-    if(k==='plus4'){ x=1040*u; y=448*u; t.style.display=wide?'':'none'; }
+  const W=stage.clientWidth, wr=rel(win), wide=window.innerWidth>=1280, u=W/1056; const svg=$('.tag-lines',stage); let html='';
+  $$('.tag',stage).forEach(t=>{ const k=t.dataset.t, T=TAGS[k], g=rel($(T.sel,inner));
+    const show=k==='hold'||wide; t.style.display=show?'':'none'; if(!show){ geo[k]=null; return; }
+    const x=k==='hold'&&!wide?0:T.x*u, y=k==='hold'&&!wide?wr.h+20:T.y*u;
     t.style.left=x+'px'; t.style.top=y+'px';
-    if(t.style.display==='none') return;
     const tw=t.offsetWidth, th=t.offsetHeight;
     const cand=[[x,y+th/2],[x+tw,y+th/2],[x+24,y],[x+24,y+th],[x+tw-24,y],[x+tw-24,y+th]];
     let best=cand[0],bd=1e9; for(const c of cand){ const d=Math.hypot(c[0]-g.cx,c[1]-g.cy); if(d<bd){bd=d;best=c;} }
     const gx=clamp(g.cx,wr.x+4,wr.x+wr.w-4), gy=clamp(g.cy,wr.y+4,wr.y+wr.h-4);
-    const col=k==='hold'?'#9a6400':'#6a6c72';
-    lines.push(`<g data-k="${k}" class="${t.classList.contains('on')?'on':''}"><path class="ln" pathLength="1" d="M${gx} ${gy}L${best[0]} ${best[1]}" stroke="${col}" stroke-width="1" opacity=".7"/><circle class="dot" cx="${gx}" cy="${gy}" r="3" fill="${col}"/><circle class="ping" cx="${gx}" cy="${gy}" r="3" stroke="${col}"/></g>`);
+    geo[k]={ax:best[0],ay:best[1],gx,gy,drift:wide?T.drift:0};
+    const on=t.classList.contains('on')?'on':'';
+    html+=`<g data-k="${k}" class="${on}"><path class="ln" pathLength="1" d="M${gx} ${gy}L${best[0]} ${best[1]}" stroke="${T.col}" stroke-width="1" opacity=".7"/><circle class="dot" cx="${gx}" cy="${gy}" r="3" fill="${T.col}"/><circle class="ping" cx="${gx}" cy="${gy}" r="3" stroke="${T.col}"/></g>`;
   });
-  $('.tag-lines',stage).innerHTML=lines.join('');
+  svg.innerHTML=html; driftTags();
 }
+function driftTags(){ if(RM) return; const sy=window.scrollY;
+  $$('.tag',stage).forEach(t=>{ const G=geo[t.dataset.t]; if(!G) return; const dy=sy*G.drift; t.style.setProperty('--dy',dy.toFixed(1)+'px');
+    const p=$(`.tag-lines g[data-k="${t.dataset.t}"] .ln`,stage); if(p) p.setAttribute('d',`M${G.gx} ${G.gy}L${G.ax} ${G.ay+dy}`); }); }
 function placeBranch(){
   const br=$('.branch',stage), live=$('.live',stage), hr=hero.getBoundingClientRect(), sr=stage.getBoundingClientRect();
   const railX=parseFloat(getComputedStyle(hero.querySelector('.rail')).left)+1 + (hr.left-sr.left);
@@ -963,22 +967,24 @@ function placeBranch(){
   live.style.left=(railX+16)+'px'; live.style.top=(by-22)+'px'; live.style.display=isSm()?'none':'';
 }
 window.addEventListener('resize',()=>{ layoutHero(); positionStops(); });
-/* ---- hero tags: lines draw from the data out to the tag, then the tag types in; then they refresh in turn ---- */
-const TAGTXT={hold:['FEN-0412 · LATE +2 DAYS','BERTH EXPECTED 1 DEC','3 OF 11 TRIPS LATE'],rot:['ORRU 204719 3 · ROTTERDAM 16 DEC','HALDEN HOME GOODS · WAS 14 DEC'],plus4:['+4 ROUTES · ALL ON TIME','AGX · AMX · ISX · GEX ON TIME']};
+/* ---- hero tags: each connector draws out from the data, its tag appears and types, holds, then both retract; slots run staggered ---- */
 const tagEls=$$('.tag',stage);
-tagEls.forEach(t=>{ const tt=$('.tt',t), list=TAGTXT[t.dataset.t]; let w=0; list.forEach(s=>{ tt.textContent=s; w=Math.max(w,t.offsetWidth); }); tt.textContent=list[0]; if(w) t.style.width=w+'px'; t.dataset.n='0'; });
-function typeText(el,s,ms){ return new Promise(res=>{ if(RM){ el.textContent=s; res(); return; } let i=0; el.textContent=''; const iv=setInterval(()=>{ el.textContent=s.slice(0,++i); if(i>=s.length){ clearInterval(iv); res(); } },ms); }); }
+tagEls.forEach(t=>{ const tt=$('.tt',t), list=TAGS[t.dataset.t].txt; let w=0; list.forEach(s=>{ tt.textContent=s; w=Math.max(w,t.offsetWidth); }); tt.textContent=list[0]; if(w) t.style.width=w+'px'; t.dataset.n='-1'; });
 const lineG=k=>$(`.tag-lines g[data-k="${k}"]`,stage);
-const wait=ms=>new Promise(r=>setTimeout(r,RM?0:ms));
-async function showTag(t){ const g=lineG(t.dataset.t); if(g) g.classList.add('on'); await wait(450); t.classList.add('on'); const tt=$('.tt',t); await typeText(tt,TAGTXT[t.dataset.t][0],18); }
-let heroVisible=true; new IntersectionObserver(es=>{ heroVisible=es[0].isIntersecting; },{threshold:.15}).observe(stage);
-async function refreshTag(t){ const k=t.dataset.t, list=TAGTXT[k]; const n=(+t.dataset.n+1)%list.length; t.dataset.n=n; const g=lineG(k); if(g){ const p=$('.ping',g); p.classList.remove('go'); void p.getBBox(); p.classList.add('go'); } t.classList.add('swap'); await wait(120); t.classList.remove('swap'); await typeText($('.tt',t),list[n],16); }
-(async function runTags(){ const visible=tagEls.filter(t=>t.style.display!=='none');
-  if(RM){ tagEls.forEach(t=>t.classList.add('on')); $$('.tag-lines g',stage).forEach(g=>g.classList.add('on')); return; }
-  await wait(2500); for (const t of tagEls){ if(t.style.display==='none') continue; await showTag(t); await wait(250); }
-  let i=0; setInterval(()=>{ if(!heroVisible||document.hidden) return; const vis=tagEls.filter(t=>t.style.display!=='none'); if(!vis.length) return; refreshTag(vis[i++%vis.length]); },3800);
-})();
-if(document.fonts) document.fonts.ready.then(()=>{ layoutHero(); positionStops(); });
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+function typeText(el,s,ms){ return new Promise(res=>{ let i=0; el.textContent=''; const iv=setInterval(()=>{ el.textContent=s.slice(0,++i); if(i>=s.length){ clearInterval(iv); res(); } },ms); }); }
+let heroVisible=true; new IntersectionObserver(es=>{ heroVisible=es[0].isIntersecting; },{threshold:.1}).observe(stage);
+const whenVisible=async()=>{ while(!heroVisible||document.hidden) await wait(400); };
+async function tagLife(t){ const k=t.dataset.t, list=TAGS[k].txt, tt=$('.tt',t);
+  for(;;){ await whenVisible(); if(t.style.display==='none'){ await wait(1000); continue; }
+    const n=(+t.dataset.n+1)%list.length; t.dataset.n=n; tt.textContent='';
+    let g=lineG(k); if(g){ g.classList.add('on'); const p=$('.ping',g); p.classList.remove('go'); void p.getBBox(); p.classList.add('go'); }
+    await wait(450); t.classList.add('on'); await typeText(tt,list[n],18);
+    await wait(2600);
+    t.classList.remove('on'); await wait(150); g=lineG(k); if(g) g.classList.remove('on');
+    await wait(1400); } }
+if(RM){ tagEls.forEach(t=>t.classList.add('on')); $$('.tag-lines g',stage).forEach(g=>g.classList.add('on')); }
+else { (async()=>{ await wait(2500); tagEls.forEach((t,i)=>setTimeout(()=>tagLife(t),i*1500)); })(); }
 
 /* ---- rails, stops, typed labels ---- */
 const secs=$$('.sec');
@@ -1070,6 +1076,7 @@ function onScroll(){ ticking=false; const H=vh();
     $$('.stop.minor',s).forEach(m=>{ if(m.getBoundingClientRect().top<H*.6) m.classList.add('on'); }); });
   const cl=$('.cta .label[data-type]'); if(cl&&cl.getBoundingClientRect().top<H*.75) typeIn(cl);
   if(words.length&&!RM){ const r=rv.getBoundingClientRect(); const p=clamp((H*.8-r.top)/(r.height+H*.3),0,1); const n=Math.round(p*words.length); words.forEach((w,i)=>w.classList.toggle('on',i<n)); }
+  if(heroVisible) driftTags();
   if(!isSm()){ let a=0; titems.forEach((t,i)=>{ if(t.getBoundingClientRect().top<H*.5) a=i; }); setTeam(a); }
   if(how&&!RM){ const ol=$('.levels:not(.lbl2)',how).getBoundingClientRect(); const p=clamp((H*.62-ol.top)/ol.height,0,.999); const a=ol.top<H*.62?Math.floor(p*4):-1; levels.forEach(l=>l.classList.toggle('on',+l.dataset.l<=a)); ads.forEach(d=>d.classList.toggle('on',+d.dataset.l<=a)); }
   if(pinned()){ const d=window.scrollY+navH()-trackTop(), L=stepLen()*H; const i=d<L?0:d<2*L?1:d<3*L?2:3; if(d>-H) setStep(i);
