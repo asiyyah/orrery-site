@@ -1,0 +1,945 @@
+<!DOCTYPE html>
+<html lang="en-GB" class="nojs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Orrery · Only what’s wrong. Then exactly why.</title>
+<meta name="description" content="Orrery gives shipping planners one calm view of 90,000 moving containers, and four clicks from a late route to the customer who needs a call. A fictional product, designed and built for a design portfolio.">
+<meta property="og:title" content="Orrery · Only what’s wrong. Then exactly why.">
+<meta property="og:description" content="One calm view of a shipping network, and four clicks from a late route to the customer who needs a call.">
+<meta name="theme-color" content="#fafaf8">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 26 26'%3E%3Ccircle cx='13' cy='13' r='11' fill='none' stroke='%23121314' stroke-width='1.8'/%3E%3Ccircle cx='13' cy='13' r='3.8' fill='%23121314'/%3E%3Ccircle cx='21.2' cy='5.8' r='2.4' fill='%23c98a12'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500&family=IBM+Plex+Sans:wght@400;500;600&family=Instrument+Sans:wght@400;500;600&family=Instrument+Serif:ital@1&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#fafaf8; --surface:#fff; --grid:#e4e4de; --ink:#121314; --ink-soft:#6a6c72; --ink-second:#8a8c93; --ink-ghost:#c9c9c4;
+  --amber:#c98a12; --amber-strong:#9a6400; --amber-tint:#fbf0d9; --line-strong:#b9b9b3;
+  /* product tokens */
+  --p-canvas:#f6f6f4; --p-surface:#fff; --p-line:#dededa; --p-line-strong:#b9b9b3; --p-text:#17181a; --p-muted:#5e6066;
+  --on:#2f8f6b; --on-tint:#e4f2ec; --late:#9a6400; --late-tint:#fbf0d9; --dis:#c2412d; --dis-tint:#f8e3df; --nd:#8a8f98; --nd-tint:#eeeff1;
+  --sans:"Instrument Sans",system-ui,sans-serif; --serif:"Instrument Serif",Georgia,serif; --mono:"IBM Plex Mono",ui-monospace,monospace; --p-sans:"IBM Plex Sans",system-ui,sans-serif;
+  --rail-x:clamp(17px,6.6vw,95px);
+  --pl:calc(var(--rail-x) + clamp(27px,3.4vw,49px));
+  --pr:clamp(20px,10vw,144px);
+  --ease:cubic-bezier(.2,.7,.2,1);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:17px;line-height:1.5;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+button{font:inherit;color:inherit}
+img,svg{display:block}
+.i{width:1em;height:1em;flex:none;display:inline-block;vertical-align:middle}
+.sr{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+:focus-visible{outline:2px solid var(--ink);outline-offset:3px;border-radius:6px}
+.skip{position:absolute;left:12px;top:-60px;z-index:100;background:var(--ink);color:#fff;padding:10px 14px;border-radius:8px;text-decoration:none;font-weight:500}
+.skip:focus{top:12px}
+.mono{font-family:var(--mono);font-weight:500;font-size:11px;letter-spacing:.08em;text-transform:uppercase}
+.serif{font-family:var(--serif);font-style:italic;font-weight:400}
+
+/* ---------- Announcement + nav ---------- */
+.announce{display:flex;justify-content:center;align-items:center;gap:10px;padding:11px 16px;background:var(--amber-tint);font-family:var(--mono);font-size:12px;font-weight:500;letter-spacing:.02em}
+.announce a{display:inline-flex;align-items:center;gap:6px;text-decoration:none}
+.announce a:hover{text-decoration:underline;text-underline-offset:3px}
+.nav{position:sticky;top:0;z-index:50;display:flex;align-items:center;justify-content:space-between;gap:24px;height:72px;padding:0 clamp(20px,8.3vw,120px);background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--grid)}
+.brand{display:flex;align-items:center;gap:8px;font-weight:600;font-size:22px;letter-spacing:-.01em;text-decoration:none}
+.brand svg{width:26px;height:26px}
+.nav-links{display:flex;gap:40px;font-size:15px}
+.nav-links a,.nav-account a.text{text-decoration:none;color:var(--ink)}
+.nav-links a:hover,.nav-account a.text:hover{text-decoration:underline;text-underline-offset:4px}
+.nav-account{display:flex;align-items:center;gap:32px;font-size:15px}
+.menu-btn{display:none;align-items:center;gap:8px;border:1px solid var(--grid);background:var(--surface);border-radius:999px;padding:9px 14px;font-size:14px;font-weight:500;cursor:pointer}
+.menu-btn .i{width:18px;height:18px}
+.menu-panel{display:none}
+@media (max-width:860px){
+  .nav{height:62px}
+  .nav-links,.nav-account{display:none}
+  .menu-btn{display:inline-flex}
+  .menu-panel{position:absolute;left:0;right:0;top:62px;background:var(--bg);border-bottom:1px solid var(--grid);padding:12px 20px 20px;display:none;flex-direction:column;gap:4px}
+  .menu-panel.open{display:flex}
+  .menu-panel a{padding:12px 0;text-decoration:none;font-size:18px;border-bottom:1px solid var(--grid)}
+  .menu-panel .btn{margin-top:12px;justify-content:center}
+}
+
+/* ---------- Buttons ---------- */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:44px;padding:0 20px;border-radius:999px;font-size:15px;font-weight:500;text-decoration:none;border:1px solid transparent;cursor:pointer;transition:transform .2s var(--ease),background .2s,border-color .2s}
+.btn .i{width:16px;height:16px}
+.btn-primary{background:var(--ink);color:#fff}
+.btn-primary:hover{background:#2a2c2f}
+.btn-ghost{background:var(--surface);border-color:var(--grid);color:var(--ink)}
+.btn-ghost:hover{border-color:var(--line-strong)}
+.btn:active{transform:translateY(1px)}
+.link{display:inline-flex;align-items:center;gap:6px;font-weight:500;font-size:15px;text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}
+.link .i{width:16px;height:16px;transition:transform .2s var(--ease)}
+.link:hover .i{transform:translateX(3px)}
+
+/* ---------- Sections + route rail ---------- */
+.sec{position:relative;padding:96px var(--pr) 120px var(--pl)}
+.rail{position:absolute;left:var(--rail-x);top:0;bottom:0;width:2px;background:var(--grid)}
+.rail-fill{position:absolute;inset:0;background:var(--line-strong);transform-origin:top;transform:scaleY(var(--p,1))}
+.js .rail-fill{transform:scaleY(var(--p,0))}
+.sec.amber .rail-fill{background:var(--amber)}
+.stop{position:absolute;left:calc(var(--rail-x) - 6px);width:14px;height:14px;border-radius:50%;background:var(--surface);border:2px solid var(--ink);transition:background .3s var(--ease);z-index:1}
+.stop.on{background:var(--ink)}
+.sec.amber .stop.on{background:var(--amber-strong);border-color:var(--amber-strong)}
+.stop.minor{width:10px;height:10px;left:calc(var(--rail-x) - 4px);border-color:var(--line-strong)}
+.stop.minor.on{background:var(--line-strong)}
+.label{display:block;color:var(--ink-soft);margin:0 0 16px}
+.js .label[data-type]{min-height:1.5em}
+h2.title{font-weight:500;font-size:clamp(34px,4.3vw,62px);line-height:1.05;letter-spacing:-.02em;margin:0}
+h2.title .serif{display:block;font-size:1.1em;line-height:1.05;color:var(--ink)}
+.intro-row{display:flex;justify-content:space-between;gap:56px;align-items:flex-start}
+.intro-row p{max-width:480px;margin:8px 0 0;color:var(--ink-soft);font-size:18px;line-height:1.55}
+.rule{height:1px;background:var(--grid);margin:64px 0 0;border:0}
+@media (max-width:860px){
+  .sec{padding:64px 20px 80px var(--pl)}
+  .intro-row{flex-direction:column;gap:20px}
+  .intro-row p{font-size:16px;margin:0}
+  h2.title{font-size:32px}
+}
+
+/* ---------- Hero ---------- */
+.hero{padding-top:150px;padding-bottom:44px;text-align:center;overflow:hidden}
+.hero .rail{bottom:0}
+.hero-label{position:absolute;left:var(--pl);top:96px;margin:0;color:var(--ink-soft)}
+.hero .stop.first{top:96px}
+.dotfield{position:absolute;inset:0 0 auto 0;width:100%;height:620px;pointer-events:none;opacity:.9}
+.hero h1{position:relative;margin:0 auto;font-weight:500;font-size:clamp(40px,5.6vw,80px);line-height:1.02;letter-spacing:-.025em}
+.hero h1 .serif{display:block;font-size:1.1em;line-height:1.05}
+.hero .lede{position:relative;max-width:700px;margin:30px auto 0;color:var(--ink-soft);font-size:clamp(16px,1.4vw,20px);line-height:1.5}
+.hero .actions{position:relative;display:flex;gap:12px;justify-content:center;margin-top:32px}
+.hero-stage{position:relative;margin:96px auto 0;max-width:1056px}
+.window{position:relative;background:var(--p-surface);border:1px solid var(--p-line);border-radius:14px;box-shadow:0 30px 60px -30px rgba(18,19,20,.25),0 2px 6px rgba(18,19,20,.05);overflow:hidden;text-align:left}
+.window-inner{width:1056px;transform-origin:0 0}
+.tags{position:absolute;inset:0;pointer-events:none}
+.tag{position:absolute;font-family:var(--mono);font-size:11px;font-weight:500;letter-spacing:.06em;padding:5px 9px;background:var(--surface);border:1px solid var(--ink);color:var(--ink);white-space:nowrap;transition:transform .6s var(--ease)}
+.tag.amber{background:var(--amber-tint);border-color:var(--amber-strong);color:var(--amber-strong)}
+.tag-lines{position:absolute;inset:0;overflow:visible;pointer-events:none}
+.branch{position:absolute;pointer-events:none;overflow:visible}
+.live{position:absolute;font-family:var(--mono);font-size:11px;font-weight:500;letter-spacing:.08em;color:var(--ink-soft)}
+@media (max-width:860px){
+  .hero{text-align:left;padding-top:40px;padding-bottom:96px}
+  .hero-label{position:static;margin:0 0 24px}
+  .hero .stop.first{top:44px}
+  .hero h1{margin:0;font-size:40px;line-height:1.1}
+  .hero .lede{margin:24px 0 0;font-size:16px}
+  .hero .actions{flex-direction:column;align-items:stretch}
+  .hero-stage{margin-top:24px}
+  .window{height:300px;border-radius:12px}
+  .tag.hide-sm{display:none}
+}
+
+/* ---------- Product UI (inside windows and demo) ---------- */
+.p{font-family:var(--p-sans);color:var(--p-text);font-size:13px;line-height:1.4}
+.p-top{display:flex;align-items:center;gap:40px;height:64px;padding:0 32px;border-bottom:1px solid var(--p-line)}
+.p-top .wm{font-weight:600;font-size:18px}
+.p-top .crumb{display:flex;align-items:center;gap:6px;color:var(--p-muted);font-size:14px}
+.p-top .crumb .i{width:12px;height:12px}
+.p-top .scope{margin-left:auto;color:var(--p-muted);font-size:12px}
+.p-canvas{background:var(--p-canvas);padding:32px}
+.p-head{display:flex;align-items:flex-end;justify-content:space-between;margin-bottom:24px}
+.p-head h3{margin:0;font-size:24px;font-weight:600}
+.p-head .sub{color:var(--p-muted);font-size:12px;margin-top:2px}
+.p-head .sum{font-size:13px;font-weight:500}
+.p-grid{display:grid;grid-template-columns:1fr 300px;gap:24px}
+.card{background:var(--p-surface);border:1px solid var(--p-line);border-radius:12px;padding:20px 24px}
+.card-h{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:8px}
+.card-h b{font-weight:600;font-size:14px}
+.card-h .note{color:var(--p-muted);font-size:12px}
+.toggle{display:inline-flex;padding:3px;border:1px solid var(--p-line);border-radius:8px;background:var(--p-canvas);font-size:12px}
+.toggle span{padding:4px 10px;border-radius:6px;color:var(--p-muted)}
+.toggle span.on{background:var(--p-surface);color:var(--p-text);box-shadow:0 0 0 1px var(--p-line)}
+.badge{display:inline-flex;align-items:center;gap:5px;padding:2px 8px;border-radius:999px;font-size:12px;font-weight:500;line-height:20px;white-space:nowrap}
+.badge .i{width:12px;height:12px}
+.badge.on{background:var(--on-tint);color:#1f6b4f}.badge.on .i{color:var(--on)}
+.badge.late{background:var(--late-tint);color:#7a4f00}.badge.late .i{color:var(--late)}
+.badge.dis{background:var(--dis-tint);color:#9b3020}.badge.dis .i{color:var(--dis)}
+.badge.nd{background:var(--nd-tint);color:#4c5058}.badge.nd .i{color:var(--nd)}
+.legend{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;margin-top:16px}
+.legend .hint{margin-left:auto;color:var(--p-muted);font-size:11px}
+.rail-p{display:flex;flex-direction:column;gap:16px}
+.rail-p .card{padding:16px}
+.att{border-radius:8px;padding:10px 12px;margin-top:8px}
+.att.late{background:var(--late-tint)}
+.att .r1{display:flex;justify-content:space-between;align-items:center}
+.att .r1 small{color:var(--p-muted);font-size:11px}
+.att .nm{font-weight:600;font-size:12px;margin-top:6px}
+.att p{margin:4px 0 0;color:var(--p-muted);font-size:11px}
+.pl{display:inline-flex;align-items:center;gap:6px;font-weight:600;font-size:12px;color:var(--p-text);text-decoration:none;margin-top:10px;background:none;border:0;padding:0;cursor:pointer}
+.pl .i{width:14px;height:14px}
+
+/* diagram */
+.diagram{width:100%;height:auto;overflow:visible}
+.diagram .lbl{font-family:var(--p-sans);font-size:12px;font-weight:500;fill:var(--p-text)}
+.diagram .route{cursor:pointer}
+.diagram .route .hit{stroke:transparent;stroke-width:16;fill:none}
+.diagram .route:focus{outline:none}
+.diagram .route:focus-visible .vis,.diagram .route:hover .vis{stroke-width:3.5}
+.diagram .route.fen:hover .vis,.diagram .route.fen:focus-visible .vis{stroke-width:6.5}
+.diagram .route:focus-visible .focus{stroke:var(--p-text);stroke-width:1;stroke-dasharray:3 3;fill:none;opacity:1}
+.diagram .focus{opacity:0}
+.rtip{position:absolute;pointer-events:none;background:var(--p-surface);border:1px solid var(--p-line);border-radius:8px;padding:6px 10px;font-family:var(--p-sans);font-size:12px;box-shadow:0 6px 16px -8px rgba(0,0,0,.2);display:flex;align-items:center;gap:8px;white-space:nowrap;opacity:0;transform:translateY(4px);transition:opacity .15s,transform .15s;z-index:5}
+.rtip.show{opacity:1;transform:none}
+.rtip b{font-weight:600}
+.callout{position:absolute;width:292px;background:var(--p-surface);border:1px solid var(--p-line);border-radius:10px;padding:14px 16px;box-shadow:0 10px 24px -14px rgba(0,0,0,.25);font-family:var(--p-sans)}
+.callout .t{display:flex;gap:8px;align-items:center;font-size:12px}
+.callout h4{margin:8px 0 4px;font-size:14px;font-weight:600}
+.callout p{margin:0;color:var(--p-muted);font-size:12px}
+.halo{transform-box:fill-box;transform-origin:center;animation:halo 2.4s ease-out infinite}
+@keyframes halo{0%{transform:scale(.6);opacity:.35}100%{transform:scale(1.6);opacity:0}}
+@media (prefers-reduced-motion:reduce){.halo{animation:none;opacity:.2}}
+
+/* ---------- Departure board ---------- */
+.board{padding-top:0;padding-bottom:24px}
+.board-row{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--grid);border-bottom:1px solid var(--grid);margin-right:calc(var(--pr) * -1)}
+.cell{padding:20px 24px}
+.cell+.cell{border-left:1px solid var(--grid)}
+.cell:first-child{padding-left:0}
+.cell .n{font-family:var(--mono);font-weight:500;font-size:30px;line-height:1.2;letter-spacing:.02em;white-space:nowrap}
+.cell .n.amber{color:var(--amber-strong)}
+.cell .l{display:block;margin-top:8px;color:var(--ink-soft)}
+@media (max-width:860px){
+  .board{padding:0 20px 40px var(--pl)}
+  .board-row{grid-template-columns:1fr 1fr;margin-right:0;border-bottom:0}
+  .cell{padding:16px 8px 16px 16px;border-bottom:1px solid var(--grid)}
+  .cell:nth-child(odd){padding-left:0;border-left:0}
+  .cell .n{font-size:22px}
+  .cell .l{font-size:9px}
+}
+
+/* ---------- Problem ---------- */
+.reveal{font-size:clamp(26px,3.4vw,48px);line-height:1.22;letter-spacing:-.015em;font-weight:500;max-width:1080px;margin:0}
+.reveal .w{color:var(--ink-ghost);transition:color .25s}
+.reveal .w.on{color:var(--ink)}
+.strike{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 22px;font-size:clamp(40px,7.5vw,108px);font-weight:500;letter-spacing:-.03em;line-height:1.05;margin-top:60px}
+.strike .ev{position:relative;transition:color .5s .3s}
+.strike .ev::after{content:"";position:absolute;left:-6px;right:-6px;top:56%;height:.055em;background:var(--amber);transform:scaleX(0);transform-origin:left;transition:transform .4s var(--ease)}
+.strike .wr{display:inline-block;transition:transform .5s .55s var(--ease),opacity .5s .55s}
+.js .strike:not(.in) .wr{transform:translateY(.25em);opacity:0}
+.strike.in .ev{color:var(--ink-ghost)}
+.strike.in .ev::after,.nojs .strike .ev::after{transform:scaleX(1)}
+@media (max-width:860px){.strike{flex-direction:column;gap:0;margin-top:40px}.strike .row1{display:flex;gap:12px}}
+
+/* ---------- How it works ---------- */
+.how-body{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px;margin-top:40px;align-items:start}
+.orbit{width:100%;max-width:560px;height:auto}
+.orbit .ring{fill:none;stroke:var(--grid);stroke-width:1.2}
+.orbit .rl{font-family:var(--mono);font-size:10px;letter-spacing:.08em;fill:var(--ink-soft)}
+.orbit .pl{fill:var(--surface);stroke:var(--ink-soft);stroke-width:1.2}
+.orbit .ad{fill:var(--amber-strong);transition:opacity .4s,transform .4s;transform-box:fill-box;transform-origin:center}
+.js .orbit .ad:not(.on){opacity:0;transform:scale(.3)}
+.orbit .dash{stroke:var(--amber);stroke-width:1.5;stroke-dasharray:4 4;fill:none}
+.caption{color:var(--ink-soft);font-size:13px;text-align:center;margin:8px 0 0}
+.levels{list-style:none;margin:0;padding:0}
+.levels .lbl2{display:flex;align-items:center;gap:8px;color:var(--ink-soft);margin-bottom:16px}
+.levels .lbl2 .i{width:14px;height:14px}
+.lv{display:grid;grid-template-columns:28px 1fr;gap:16px;padding:20px 0;border-bottom:1px solid var(--grid);transition:opacity .3s}
+.js .lv:not(.on){opacity:.45}
+.lv .num{font-family:var(--mono);font-size:12px;color:var(--amber-strong);padding-top:6px}
+.lv h3{margin:0;font-weight:500;font-size:26px;letter-spacing:-.01em}
+.lv p{margin:4px 0 0;color:var(--ink-soft)}
+.chip{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;margin-top:24px;padding:12px 16px;border:1px solid var(--grid);border-radius:10px;background:var(--surface);font-size:14px;color:var(--ink-soft)}
+.chip .mono{color:var(--ink);font-size:12px}
+@media (max-width:860px){.how-body{grid-template-columns:1fr}.lv h3{font-size:20px}.lv p{font-size:15px}}
+
+/* ---------- Demo ---------- */
+.demo{padding-bottom:0}
+.demo-head{padding-bottom:48px}
+.skip-demo{display:inline-flex;align-items:center;gap:6px;margin-top:16px;font-size:14px;color:var(--ink-soft)}
+.skip-demo .i{width:14px;height:14px}
+.demo-track{position:relative;height:auto}
+.js .demo-track{height:calc(100vh + 260vh)}
+.demo-sticky{padding-bottom:120px}
+.js .demo-sticky{position:sticky;top:72px;height:calc(100vh - 72px);display:flex;flex-direction:column;justify-content:center;padding:16px 0 24px;transition:opacity .4s}
+.tabs{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--grid);border-bottom:1px solid var(--grid)}
+.tab{position:relative;display:grid;grid-template-columns:auto 1fr;gap:2px 12px;text-align:left;padding:12px 24px;background:none;border:0;border-left:1px solid var(--grid);cursor:pointer}
+.tab:first-child{border-left:0}
+.tab .n{grid-row:span 2;font-family:var(--mono);font-size:12px;color:var(--ink-soft);padding-top:3px}
+.tab .t{font-size:17px;font-weight:500}
+.tab .q{font-size:13px;color:var(--ink-soft)}
+.tab[aria-selected=true]{background:var(--surface)}
+.tab[aria-selected=true] .n{color:var(--amber-strong)}
+.tab::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;background:var(--ink);transform:scaleX(0);transform-origin:left;transition:transform .25s var(--ease)}
+.tab[aria-selected=true]::after{transform:scaleX(1)}
+.tab:hover .t{text-decoration:underline;text-underline-offset:4px}
+.panel{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:32px;background:var(--surface);border-bottom:1px solid var(--grid);padding:24px;height:min(640px,calc(100vh - 72px - 150px));min-height:420px}
+.view{position:relative;border:1px solid var(--p-line);border-radius:12px;background:var(--p-canvas);overflow:auto;padding:16px}
+.view .stage{display:none}
+.view .stage.on{display:block;animation:fade .25s ease}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+@media (prefers-reduced-motion:reduce){.view .stage.on{animation:none}}
+.side{display:flex;flex-direction:column;padding:8px 0}
+.side .step{color:var(--amber-strong);margin:0 0 10px}
+.side h3{margin:0 0 10px;font-size:28px;font-weight:500;letter-spacing:-.01em}
+.side p{margin:0;color:var(--ink-soft);font-size:16px}
+.next{margin-top:28px;padding-top:20px;border-top:1px solid var(--grid)}
+.next .mono{color:var(--amber-strong);display:block;margin-bottom:8px}
+.next p{color:var(--ink);font-weight:500}
+.side .kbd{margin-top:auto;font-size:12px;color:var(--ink-soft)}
+.pan-hint{display:none}
+@media (max-width:860px){
+  .demo-head{padding-bottom:24px}
+  .js .demo-track{height:calc(100vh + 200vh)}
+  .js .demo-sticky{top:62px;height:calc(100vh - 62px);justify-content:flex-start;padding-top:8px}
+  .tabs{display:flex;overflow-x:auto;scrollbar-width:none;margin-right:-20px}
+  .tabs::-webkit-scrollbar{display:none}
+  .tab{display:flex;align-items:center;gap:8px;padding:12px 16px;border-left:0;flex:none}
+  .tab:first-child{padding-left:0}
+  .tab .n{padding:0}.tab .q{display:none}.tab .t{font-size:16px}
+  .tab[aria-selected=true]{background:none}
+  .panel{display:flex;flex-direction:column-reverse;gap:16px;padding:16px 0 0;height:auto;min-height:0;background:none;border:0}
+  .side h3{font-size:22px}.side p{font-size:15px}
+  .side .kbd{display:none}
+  .next{margin-top:16px;padding-top:14px}
+  .view{height:min(300px,38vh);padding:8px}
+  .pan-hint{display:flex;align-items:center;gap:6px;color:var(--ink-soft);margin:8px 0 0}
+  .pan-hint .i{width:14px;height:14px}
+  .side .next{display:none}
+  .v-wide{min-width:760px}
+  .rule{margin-top:40px}
+}
+/* step views */
+.v-wide{}
+.stage .card{padding:16px 18px}
+.rhead{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin-bottom:14px}
+.rhead .code{font-family:var(--mono);font-size:12px;color:var(--p-muted)}
+.rhead h4{margin:2px 0;font-size:18px;font-weight:600}
+.rhead .meta{display:flex;align-items:center;gap:6px;color:var(--p-muted);font-size:12px;flex-wrap:wrap}
+.rhead .meta .i{width:12px;height:12px}
+.axis{display:grid;grid-template-columns:repeat(8,1fr);position:relative;margin:6px 0 14px;font-size:11px;color:var(--p-muted)}
+.axis::before{content:"";position:absolute;left:4%;right:6%;top:5px;height:2px;background:linear-gradient(90deg,var(--p-text) 0 37%,var(--late) 37% 100%)}
+.axis span{position:relative;padding-top:16px}
+.axis span::before{content:"";position:absolute;left:0;top:1px;width:8px;height:8px;border-radius:50%;background:#fff;border:1.5px solid var(--p-text)}
+.axis span.hold::before{border-color:var(--late);background:var(--late)}
+.axis span.hold{color:var(--p-text);font-weight:600}
+.trip{display:grid;grid-template-columns:1.4fr 1fr auto;gap:12px;align-items:center;padding:12px 0;border-top:1px solid var(--p-line)}
+.trip .id{font-weight:600;font-size:13px;display:flex;gap:8px;align-items:center}
+.trip small{display:block;color:var(--p-muted);font-size:12px}
+.bar{position:relative;height:4px;border-radius:2px;background:linear-gradient(90deg,var(--p-text) 0 var(--s),var(--late-tint) var(--s) 100%)}
+.bar::after{content:"";position:absolute;top:-4px;left:calc(var(--s) - 6px);width:12px;height:12px;border-radius:50%;background:var(--late);box-shadow:0 0 0 2px #fff}
+.bar-l{font-size:11px;color:var(--p-muted);margin-top:6px}
+.trip .pl{margin:0}
+.more{display:flex;align-items:center;gap:10px;margin-top:6px;padding:10px 12px;border-radius:8px;background:var(--p-canvas);font-size:12px;color:var(--p-muted)}
+.more .pl{margin:0 0 0 auto}
+table.stops{width:100%;border-collapse:collapse;font-size:12px}
+table.stops th{text-align:left;font-weight:500;color:var(--p-muted);padding:6px 8px;border-bottom:1px solid var(--p-line)}
+table.stops td{padding:10px 8px;border-bottom:1px solid var(--p-line);vertical-align:top}
+table.stops td b{font-weight:600;font-size:13px;display:block}
+table.stops tr.here td{background:var(--late-tint)}
+table.stops small{color:var(--p-muted)}
+.answer{font-size:19px;font-weight:600;line-height:1.35;margin:10px 0 14px}
+.facts{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.facts div{background:var(--p-canvas);border-radius:8px;padding:10px 12px;font-size:11px;color:var(--p-muted)}
+.facts b{display:block;color:var(--p-text);font-size:13px;margin:2px 0}
+.copy-btn{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--p-line-strong);background:#fff;border-radius:8px;padding:7px 12px;font-family:var(--p-sans);font-size:12px;font-weight:500;cursor:pointer}
+.copy-btn .i{width:14px;height:14px}
+.copy-btn.done{border-color:var(--on);color:#1f6b4f}
+.journey{display:grid;grid-template-columns:repeat(5,1fr);margin-top:14px;font-size:11px;position:relative}
+.journey::before{content:"";position:absolute;left:3px;right:18%;top:4px;height:2px;background:linear-gradient(90deg,var(--p-text) 0 50%,var(--late) 50% 100%)}
+.journey div{position:relative;padding-top:16px;color:var(--p-muted)}
+.journey div::before{content:"";position:absolute;left:0;top:0;width:9px;height:9px;border-radius:50%;background:var(--p-text)}
+.journey div.f::before{background:#fff;border:1.5px solid var(--late)}
+.journey div.h{color:var(--p-text);font-weight:600}
+.journey b{display:block;color:var(--p-text);font-weight:500}
+
+/* ---------- Honest ---------- */
+.cards3{display:grid;grid-template-columns:repeat(3,1fr);gap:56px;margin-top:64px}
+.mini{height:180px;border:1px solid var(--grid);border-radius:12px;background:var(--surface);padding:14px 16px;position:relative;overflow:hidden}
+.mini .mono{color:var(--ink-soft);font-size:10px}
+.mini svg{position:absolute;left:0;right:0;bottom:24px;width:100%;height:110px}
+.mini .ln{stroke-dasharray:var(--len);stroke-dashoffset:var(--len);transition:stroke-dashoffset .9s var(--ease)}
+.mini .mk{opacity:0;transform:scale(.4);transform-box:fill-box;transform-origin:center;transition:opacity .3s .8s,transform .3s .8s var(--ease)}
+.in .mini .ln,.nojs .mini .ln{stroke-dashoffset:0}
+.in .mini .mk,.nojs .mini .mk{opacity:1;transform:none}
+.card3 h3{margin:28px 0 6px;font-weight:500;font-size:24px;letter-spacing:-.01em}
+.card3 .badge{margin-top:28px}
+.card3 h3{margin-top:12px}
+.card3 p{margin:0;color:var(--ink-soft);font-size:16px}
+@media (max-width:860px){.cards3{grid-template-columns:1fr;gap:40px;margin-top:40px}}
+
+/* ---------- Teams ---------- */
+.team-rows{display:flex;flex-direction:column;gap:80px;margin-top:64px}
+.team{position:relative;display:flex;justify-content:space-between;align-items:center;gap:48px}
+.team:nth-child(even){flex-direction:row-reverse}
+.team .txt{max-width:440px}
+.team .mono{color:var(--ink-soft)}
+.team h3{margin:14px 0 12px;font-size:28px;font-weight:500;letter-spacing:-.01em}
+.team p{margin:0 0 18px;color:var(--ink-soft)}
+.tmini{width:min(464px,100%);border:1px solid var(--grid);border-radius:14px;background:var(--surface);padding:20px}
+.tmini .mono{font-size:10px}
+.tbar{margin-top:18px}
+.tbar .track{position:relative;height:3px;background:linear-gradient(90deg,var(--ink-soft) 0 var(--s),var(--amber) var(--s) 100%)}
+.tbar .track::after{content:"";position:absolute;left:calc(var(--s) - 6px);top:-5px;width:12px;height:12px;border-radius:50%;background:var(--ink)}
+.tbar small{display:block;margin-top:8px;color:var(--ink-soft);font-size:13px}
+.short{font-size:19px;font-weight:500;line-height:1.35;margin:12px 0 48px}
+.stat{padding:10px 0;border-bottom:1px solid var(--grid)}
+.stat:last-child{border:0}
+.stat small{color:var(--ink-soft);font-size:13px}
+.stat b{display:block;font-weight:500;font-size:24px}
+@media (max-width:860px){.team,.team:nth-child(even){flex-direction:column;align-items:stretch;gap:20px}.team h3{font-size:22px}.team-rows{gap:48px;margin-top:40px}}
+
+/* ---------- Principles ---------- */
+.principles{padding-top:64px;padding-bottom:64px}
+.pr-row{display:grid;grid-template-columns:repeat(4,1fr);gap:32px}
+.pr-row .n{font-family:var(--mono);font-size:12px;color:var(--amber-strong)}
+.pr-row h3{margin:12px 0 6px;font-size:19px;font-weight:500}
+.pr-row p{margin:0;color:var(--ink-soft);font-size:15px}
+@media (max-width:860px){.principles{padding-top:16px;padding-bottom:48px}.pr-row{grid-template-columns:1fr;gap:0}.pr-row>div{padding:20px 0;border-top:1px solid var(--grid)}}
+
+/* ---------- CTA ---------- */
+.cta{text-align:center;padding-top:150px;padding-bottom:106px;overflow:hidden}
+.cta .rail{bottom:auto;height:110px;background:var(--ink)}
+.cta .rail-fill{background:var(--ink)}
+.cta .stop.end{top:96px;background:var(--ink);transform:scale(0);transition:transform .12s ease-out}
+.cta .stop.end.on,.nojs .cta .stop.end{transform:none}
+.cta .label{position:absolute;left:var(--pl);top:96px;margin:0}
+.glow{position:absolute;left:50%;top:110px;width:1000px;height:420px;transform:translateX(-50%);background:radial-gradient(closest-side,rgba(201,138,18,.22),rgba(201,138,18,0));filter:blur(10px);pointer-events:none;opacity:0;transition:opacity 1.2s}
+.in .glow,.nojs .glow{opacity:1}
+.cta h2{position:relative;font-weight:500;font-size:clamp(36px,4.9vw,70px);line-height:1.05;letter-spacing:-.02em;margin:0}
+.cta h2 .serif{display:block;font-size:1.1em}
+.cta p{position:relative;max-width:560px;margin:24px auto 0;color:var(--ink-soft);font-size:18px}
+.cta .actions{position:relative;display:flex;gap:12px;justify-content:center;margin-top:32px}
+@media (max-width:860px){.cta{text-align:left;padding-top:72px;padding-bottom:88px}.cta .label{position:static;margin-bottom:24px}.cta .rail{height:80px}.cta .stop.end{top:72px}.cta p{margin-left:0;font-size:16px}.cta .actions{flex-direction:column;align-items:stretch}}
+
+/* ---------- Footer ---------- */
+footer{border-top:1px solid var(--grid);padding:64px var(--pr) 40px var(--pl)}
+.f-top{display:flex;justify-content:space-between;gap:40px}
+.f-top p{color:var(--ink-soft);font-size:14px;margin:12px 0 0}
+.f-cols{display:flex;gap:0}
+.f-cols div{width:190px;display:flex;flex-direction:column;gap:10px;font-size:14px}
+.f-cols a{text-decoration:none}.f-cols a:hover{text-decoration:underline}
+.legal{margin-top:48px;padding-top:24px;border-top:1px solid var(--grid);color:var(--ink-soft);font-size:13px}
+@media (max-width:860px){footer{padding:40px 20px 32px}.f-top{flex-direction:column}.f-cols{gap:24px}.f-cols div{width:auto;flex:1}}
+
+/* hero intro draw + reduced motion overrides */
+.intro .fen-grey{stroke-dasharray:1;stroke-dashoffset:1;animation:draw .7s .4s var(--ease) forwards}
+.intro .fen-amber{stroke-dasharray:1;stroke-dashoffset:1;animation:draw 1.4s 1.1s var(--ease) forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+.rm .demo-track{height:auto!important}
+.rm .demo-sticky{position:static!important;height:auto!important;padding-bottom:120px!important}
+.rm .rail-fill{transform:none!important}
+.rm .lv{opacity:1!important}
+.rm .strike .wr{transform:none!important;opacity:1!important}
+.rm *{transition-duration:0s!important;animation-duration:0s!important}
+.mini .ln{clip-path:inset(0 100% 0 0);transition:clip-path .9s var(--ease)}
+.in .mini .ln,.nojs .mini .ln,.rm .mini .ln{clip-path:inset(0 0 0 0)}
+.mini .ln{stroke-dasharray:none;stroke-dashoffset:0}
+
+</style>
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <style>.s{fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}</style>
+  </defs>
+  <symbol id="i-arrow-right" viewBox="0 0 24 24"><path class="s" d="M5 12h14M13 6l6 6-6 6"/></symbol>
+  <symbol id="i-arrow-left" viewBox="0 0 24 24"><path class="s" d="M19 12H5M11 6l-6 6 6 6"/></symbol>
+  <symbol id="i-arrow-up" viewBox="0 0 24 24"><path class="s" d="M12 19V5M6 11l6-6 6 6"/></symbol>
+  <symbol id="i-arrow-down" viewBox="0 0 24 24"><path class="s" d="M12 5v14M6 13l6 6 6-6"/></symbol>
+  <symbol id="i-arrows-left-right" viewBox="0 0 24 24"><path class="s" d="M4 12h16M8 8l-4 4 4 4M16 8l4 4-4 4"/></symbol>
+  <symbol id="i-chevron-right" viewBox="0 0 24 24"><path class="s" d="M9.5 6l6 6-6 6"/></symbol>
+  <symbol id="i-chevron-down" viewBox="0 0 24 24"><path class="s" d="M6 9.5l6 6 6-6"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path class="s" d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path class="s" d="M6 6l12 12M18 6L6 18"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 24 24"><path class="s" d="M4 7h16M4 12h16M4 17h10"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle class="s" cx="10.5" cy="10.5" r="6.5"/><path class="s" d="M15.5 15.5L20 20"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><rect class="s" x="8" y="8" width="12" height="12" rx="2.5"/><path class="s" d="M16 8V6.5A2.5 2.5 0 0 0 13.5 4h-7A2.5 2.5 0 0 0 4 6.5v7A2.5 2.5 0 0 0 6.5 16H8"/></symbol>
+  <symbol id="i-external-link" viewBox="0 0 24 24"><path class="s" d="M14 4h6v6M20 4l-8.5 8.5M18 14v4.5a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 4 18.5v-11A1.5 1.5 0 0 1 5.5 6H10"/></symbol>
+  <symbol id="i-route" viewBox="0 0 24 24"><circle class="s" cx="6" cy="18" r="2"/><circle class="s" cx="18" cy="6" r="2"/><path class="s" d="M8 18h5a5 5 0 0 0 5-5V8"/></symbol>
+  <symbol id="i-container" viewBox="0 0 24 24"><path class="s" d="M3.5 8.5L12 4l8.5 4.5v7L12 20l-8.5-4.5v-7zM3.5 8.5L12 13l8.5-4.5M12 13v7"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle class="s" cx="12" cy="12" r="8"/><path class="s" d="M12 7.5V12l3 2"/></symbol>
+  <symbol id="i-status-on-time" viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.5" fill="currentColor"/></symbol>
+  <symbol id="i-status-late" viewBox="0 0 16 16"><path d="M8 2.2l6.2 11.3H1.8L8 2.2z" fill="currentColor" stroke="currentColor" stroke-width="1" stroke-linejoin="round"/></symbol>
+  <symbol id="i-status-disrupted" viewBox="0 0 16 16"><path d="M8 1.5l6.5 6.5L8 14.5 1.5 8 8 1.5z" fill="currentColor" stroke="currentColor" stroke-width="1" stroke-linejoin="round"/></symbol>
+  <symbol id="i-status-no-data" viewBox="0 0 16 16"><circle cx="8" cy="8" r="5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-dasharray="2.4 2"/></symbol>
+</svg>
+<a class="skip" href="#main">Skip to content</a>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <pattern id="dots" width="20" height="20" patternUnits="userSpaceOnUse"><circle cx="10" cy="10" r="1" fill="#dededa"/></pattern>
+  </defs>
+</svg>
+
+<template id="diagram-tpl">
+<svg class="diagram" viewBox="0 150 968 480" role="group" aria-label="Network diagram: six main Asia–Europe routes. FEN is late, with the hold-up at Colombo. NEX has no recent data. The other four are on time.">
+  <rect x="19" y="150" width="942" height="470" fill="url(#dots)"/>
+  <circle class="halo" cx="392" cy="407" r="20" fill="#9a6400" opacity=".18"/>
+  <g class="route" data-route="AGX" data-name="Asia–Gulf Express" data-s="on" tabindex="0" role="button" aria-label="AGX, Asia–Gulf Express: on time">
+    <path class="hit" d="M40 393H130H260H387L545 235"/><path class="focus" d="M40 393H130H260H387L545 235"/>
+    <path class="vis" d="M40 393H130H260H387L545 235" stroke="#2f8f6b" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g>
+  <g class="route" data-route="AMX" data-name="Asia–Mediterranean Express" data-s="on" tabindex="0" role="button" aria-label="AMX, Asia–Mediterranean Express: on time">
+    <path class="hit" d="M40 407H810"/><path class="focus" d="M40 407H810"/>
+    <path class="vis" d="M40 407H130H260H390H710H810" stroke="#2f8f6b" stroke-width="2" fill="none" stroke-linecap="round"/></g>
+  <g class="route" data-route="ISX" data-name="Indian Ocean Express" data-s="on" tabindex="0" role="button" aria-label="ISX, Indian Ocean Express: on time">
+    <path class="hit" d="M260 414H396L560 250"/><path class="focus" d="M260 414H396L560 250"/>
+    <path class="vis" d="M260 414H396L560 250" stroke="#2f8f6b" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g>
+  <g class="route" data-route="GEX" data-name="Gulf–Europe Express" data-s="on" tabindex="0" role="button" aria-label="GEX, Gulf–Europe Express: on time">
+    <path class="hit" d="M555 235L713 393H807L873 327V250"/><path class="focus" d="M555 235L713 393H807L873 327V250"/>
+    <path class="vis" d="M555 235L713 393H807L873 327V250" stroke="#2f8f6b" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g>
+  <g class="route" data-route="NEX" data-name="North Europe Express" data-s="nd" tabindex="0" role="button" aria-label="NEX, North Europe Express: no recent data for 6 hours">
+    <path class="hit" d="M887 330V253L945 195"/><path class="focus" d="M887 330V253L945 195"/>
+    <path class="vis" d="M887 330V253L945 195" stroke="#8a8f98" stroke-width="4" stroke-dasharray="5 5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g>
+  <g class="route fen" data-route="FEN" data-name="Far East–North Europe" data-s="late" data-go="1" tabindex="0" role="button" aria-label="FEN, Far East–North Europe: late, 3 of 11 trips. Press Enter to open the route.">
+    <path class="hit" d="M40 400H810L880 330V250L940 190"/><path class="focus" d="M40 400H810L880 330V250L940 190"/>
+    <path class="fen-grey" d="M40 400H392" stroke="#b9b9b3" stroke-width="5" fill="none" stroke-linecap="round" pathLength="1"/>
+    <path d="M40 400H130H260H390H710H810L880 330V250L940 190" stroke="#9a6400" stroke-opacity=".18" stroke-width="14" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+    <path class="vis fen-amber" d="M40 400H130H260H390H710H810L880 330V250L940 190" stroke="#9a6400" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round" pathLength="1"/></g>
+  <g fill="#fff" stroke="#17181a" stroke-width="1.5" pointer-events="none">
+    <circle cx="40" cy="393" r="3.5"/><circle cx="130" cy="393" r="3.5"/><circle cx="260" cy="393" r="3.5"/>
+    <circle cx="40" cy="407" r="3.5"/><circle cx="130" cy="407" r="3.5"/><circle cx="260" cy="407" r="3.5"/><circle cx="710" cy="407" r="3.5"/><circle cx="810" cy="407" r="3.5"/>
+    <circle cx="260" cy="414" r="3.5"/><circle cx="395.8" cy="414" r="3.5"/>
+    <circle cx="713" cy="393" r="3.5"/><circle cx="807" cy="393" r="3.5"/><circle cx="873" cy="327" r="3.5"/><circle cx="873" cy="250" r="3.5"/>
+    <circle cx="887" cy="330" r="3.5"/><circle cx="887" cy="253" r="3.5"/><circle cx="945" cy="195" r="3.5"/>
+    <circle cx="40" cy="400" r="3.5"/><circle cx="130" cy="400" r="3.5"/><circle cx="260" cy="400" r="3.5"/><circle cx="390" cy="400" r="3.5"/><circle cx="710" cy="400" r="3.5"/><circle cx="810" cy="400" r="3.5"/><circle cx="880" cy="250" r="3.5"/><circle cx="940" cy="190" r="3.5"/>
+    <circle cx="552.5" cy="242.5" r="13" stroke-width="2"/>
+  </g>
+  <path class="holdup" d="M392 400L398 411H386Z" fill="#9a6400" stroke="#fff" stroke-width="1.5" stroke-linejoin="round" pointer-events="none"/>
+  <path d="M392 418V466" stroke="#9a6400" stroke-width="1.25" pointer-events="none"/>
+  <g aria-hidden="true">
+    <text class="lbl" x="15" y="442">Shanghai</text><text class="lbl" x="111" y="442">Ningbo</text><text class="lbl" x="232" y="438">Singapore</text>
+    <text class="lbl" x="324" y="383" style="font-weight:600;font-size:13px">Colombo</text><text class="lbl" x="528" y="212">Jebel Ali</text>
+    <text class="lbl" x="687" y="430">Port Said</text><text class="lbl" x="785" y="430">Algeciras</text><text class="lbl" x="900" y="331">Antwerp</text>
+    <text class="lbl rot" x="803" y="253">Rotterdam</text><text class="lbl" x="909" y="172">Hamburg</text>
+  </g>
+  <foreignObject x="272" y="466" width="292" height="152">
+    <div xmlns="http://www.w3.org/1999/xhtml" class="callout" style="position:static;width:auto">
+      <div class="t"><span class="badge late"><svg class="i"><use href="#i-status-late"/></svg>Late</span><b>FEN</b></div>
+      <h4>Far East–North Europe</h4>
+      <p>3 of this route’s 11 trips are running late. The hold-up starts at Colombo.</p>
+      <button class="pl" type="button" data-go="1">See the 3 late trips <svg class="i"><use href="#i-arrow-right"/></svg></button>
+    </div>
+  </foreignObject>
+</svg>
+</template>
+
+<div class="announce" role="note">Now in pilot <span aria-hidden="true">·</span> <a href="#how">See how it works <svg class="i" aria-hidden="true"><use href="#i-arrow-right"/></svg></a></div>
+<header class="nav">
+  <a class="brand" href="#top" aria-label="Orrery, home">
+    <svg viewBox="0 0 26 26" aria-hidden="true"><circle cx="13" cy="13" r="11" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="13" cy="13" r="3.6" fill="currentColor"/><circle cx="21.2" cy="5.8" r="2.2" fill="#c98a12"/></svg>Orrery</a>
+  <nav class="nav-links" aria-label="Main"><a href="#problem">Product</a><a href="#how">How it works</a><a href="#demo">Demo</a><a href="#teams">For teams</a></nav>
+  <div class="nav-account"><a class="text" href="#cta">Sign in</a><a class="btn btn-primary" href="#cta">Book a walkthrough</a></div>
+  <button class="menu-btn" type="button" aria-expanded="false" aria-controls="menu"><svg class="i" aria-hidden="true"><use href="#i-menu"/></svg>Menu</button>
+  <div class="menu-panel" id="menu"><a href="#problem">Product</a><a href="#how">How it works</a><a href="#demo">Demo</a><a href="#teams">For teams</a><a href="#cta">Sign in</a><a class="btn btn-primary" href="#cta">Book a walkthrough</a></div>
+</header>
+
+<main id="main">
+<section class="sec hero" id="top" aria-labelledby="hero-h">
+  <span class="rail" aria-hidden="true"><span class="rail-fill"></span></span>
+  <span class="stop first on" aria-hidden="true"></span>
+  <svg class="dotfield" aria-hidden="true"></svg>
+  <p class="hero-label mono label">Orrery · Visibility for shipping networks</p>
+  <h1 id="hero-h">Only what’s wrong.<span class="serif">Then exactly why.</span></h1>
+  <p class="lede">Orrery gives shipping planners one calm view of 90,000 moving containers, and four clicks from a late route to the customer who needs a call.</p>
+  <div class="actions">
+    <a class="btn btn-primary" href="#cta">Book a walkthrough</a>
+    <a class="btn btn-ghost" href="#demo">Try the demo <svg class="i" aria-hidden="true"><use href="#i-arrow-down"/></svg></a>
+  </div>
+  <div class="hero-stage">
+    <svg class="branch" aria-hidden="true"><path fill="none" stroke="#b9b9b3" stroke-width="2"/><circle r="6" fill="#fff" stroke="#121314" stroke-width="2"/></svg>
+    <span class="live" aria-hidden="true">LIVE</span>
+    <div class="window" aria-label="Orrery network view, showing one late route" role="img">
+      <div class="window-inner p" aria-hidden="true">
+        <div class="p-top"><span class="wm">Orrery</span><span class="crumb">Network</span><span class="scope">Showing 10 of 40 ports · 6 of ~600 routes</span></div>
+        <div class="p-canvas">
+          <div class="p-head"><div><h3>Network</h3><div class="sub">Main Asia–Europe routes · updated 10:42 UTC</div></div><div class="sum">1 route late · 1 with no recent data</div></div>
+          <div class="p-grid">
+            <div class="card">
+              <div class="card-h"><b>Routes, coloured by status</b><span class="note" style="margin-left:auto">10 of 40 ports</span><span class="toggle"><span class="on">Diagram</span><span>Map</span></span></div>
+              <div class="dslot"></div>
+              <div class="legend"><span class="badge on"><svg class="i"><use href="#i-status-on-time"/></svg>On time · 4</span><span class="badge late"><svg class="i"><use href="#i-status-late"/></svg>Late · 1</span><span class="badge dis"><svg class="i"><use href="#i-status-disrupted"/></svg>Disrupted · 0</span><span class="badge nd"><svg class="i"><use href="#i-status-no-data"/></svg>No recent data · 1</span></div>
+            </div>
+            <div class="rail-p">
+              <div class="card"><div class="card-h"><b>Needs attention</b><span class="note">2</span></div>
+                <div class="att late"><div class="r1"><span class="badge late" style="background:none;padding:0"><svg class="i"><use href="#i-status-late"/></svg>Late</span><small>+2 days</small></div><div class="nm">FEN Far East–North Europe</div><p>3 of 11 trips late · hold-up at Colombo</p></div>
+                <div class="att"><div class="r1"><span class="badge nd"><svg class="i"><use href="#i-status-no-data"/></svg>No recent data</span><small>6 h ago</small></div><div class="nm">NEX North Europe shuttle</div><p>No update from one operator for 6 hours, so we can’t tell if it’s on time.</p></div>
+                <div class="att plus4" style="background:var(--p-canvas);display:flex;gap:8px;align-items:center"><span class="badge on"><svg class="i"><use href="#i-status-on-time"/></svg>+4 routes</span><small style="color:var(--p-muted)">all on time</small></div>
+              </div>
+              <div class="card"><div class="card-h"><b>Ports with problems</b></div><span class="badge late"><svg class="i"><use href="#i-status-late"/></svg>Colombo</span><p style="color:var(--p-muted);font-size:11px;margin:8px 0 0">Too many ships waiting to unload. New arrivals wait about 2 extra days. Affects 2 routes.</p><span class="pl">See everything it affects <svg class="i"><use href="#i-arrow-right"/></svg></span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="tags" aria-hidden="true">
+      <svg class="tag-lines"></svg>
+      <span class="tag amber" data-t="hold">FEN-0412 · LATE +2 DAYS</span>
+      <span class="tag hide-sm" data-t="rot">ORRU 204719 3 · ROTTERDAM 16 DEC</span>
+      <span class="tag hide-sm" data-t="plus4">+4 ROUTES · ALL ON TIME</span>
+    </div>
+  </div>
+</section>
+
+<section class="sec board" aria-label="Orrery in numbers">
+  <span class="rail" aria-hidden="true"><span class="rail-fill"></span></span>
+  <div class="board-row">
+    <div class="cell"><span class="n" data-flip>90,000</span><span class="l mono">Containers in motion</span></div>
+    <div class="cell"><span class="n" data-flip>40 · ~600</span><span class="l mono">Ports · routes</span></div>
+    <div class="cell"><span class="n amber" data-flip>4</span><span class="l mono">Clicks from late route to customer</span></div>
+    <div class="cell"><span class="n" data-flip>TIDEWELL</span><span class="l mono">Carriers co-op · pilot</span></div>
+  </div>
+</section>
+
+<section class="sec" id="problem" aria-labelledby="problem-h">
+  <span class="rail" aria-hidden="true"><span class="rail-fill"></span></span><span class="stop" aria-hidden="true"></span>
+  <p class="label mono" data-type id="problem-h">01 — The problem</p>
+  <p class="reveal" data-words>Most logistics tools show you everything: a map with 90,000 dots, a table with 90,000 rows. When one port jams, nothing stands out.</p>
+  <hr class="rule">
+  <p class="strike" aria-label="Show what’s wrong, not everything."><span class="row1" aria-hidden="true"><span>Show</span> <span class="ev">everything</span></span> <span class="wr" aria-hidden="true">what’s wrong.</span></p>
+</section>
+
+<section class="sec" id="how" aria-labelledby="how-h">
+  <span class="rail" aria-hidden="true"><span class="rail-fill"></span></span><span class="stop" aria-hidden="true"></span>
+  <p class="label mono" data-type>02 — How it works</p>
+  <div class="intro-row"><h2 class="title" id="how-h">Problems rise on their own.<span class="serif">You follow them down.</span></h2>
+  <p>An orrery is a model of nested parts moving at different scales. Orrery reads a shipping network the same way: when something small goes wrong, it rolls up through every level until you can see it from the top.</p></div>
+  <hr class="rule">
+  <div class="how-body">
+    <figure style="margin:0">
+      <svg class="orbit" viewBox="0 0 560 500" aria-hidden="true">
+        <circle class="ring" cx="280" cy="250" r="210"/><circle class="ring" cx="280" cy="250" r="155"/><circle class="ring" cx="280" cy="250" r="100"/><circle class="ring" cx="280" cy="250" r="48"/>
+        <text class="rl" x="280" y="56" text-anchor="middle">NETWORK</text><text class="rl" x="280" y="111" text-anchor="middle">ROUTE</text><text class="rl" x="280" y="166" text-anchor="middle">TRIP</text><text class="rl" x="280" y="220" text-anchor="middle">CONTAINER</text>
+        <circle class="pl" cx="97" cy="148" r="4"/><circle class="pl" cx="140" cy="244" r="4"/><circle class="pl" cx="204" cy="315" r="4"/><circle class="pl" cx="285" cy="352" r="4"/><circle class="pl" cx="112" cy="378" r="4"/><circle class="pl" cx="448" cy="374" r="4"/><circle class="pl" cx="253" cy="136" r="4"/>
+        <path class="dash" d="M280 250L468 128"/>
+        <circle class="ad" data-l="0" cx="280" cy="250" r="7"/><circle class="ad" data-l="1" cx="364" cy="196" r="4.5"/><circle class="ad" data-l="2" cx="410" cy="166" r="4.5"/><circle class="ad" data-l="3" cx="456" cy="136" r="4.5"/>
+      </svg>
+      <figcaption class="caption">A late container tints its trip, its route and the network, so problems are visible from the top.</figcaption>
+    </figure>
+    <div>
+      <p class="levels lbl2 mono" style="display:flex">How a delay rolls up <svg class="i" aria-hidden="true"><use href="#i-arrow-up"/></svg></p>
+      <ol class="levels">
+        <li class="lv" data-l="0"><span class="num">01</span><div><h3>Container</h3><p>One box misses its connection at Colombo.</p></div></li>
+        <li class="lv" data-l="1"><span class="num">02</span><div><h3>Trip</h3><p>Its ship is now two days late.</p></div></li>
+        <li class="lv" data-l="2"><span class="num">03</span><div><h3>Route</h3><p>The route turns amber on the network view.</p></div></li>
+        <li class="lv" data-l="3"><span class="num">04</span><div><h3>Network</h3><p>You see it from the top, without searching.</p></div></li>
+      </ol>
+      <div class="chip"><span class="mono">+8 trips · all on time</span>Problems shown in full. Everything fine folds away.</div>
+    </div>
+  </div>
+</section>
+
+<section class="sec amber demo" id="demo" aria-labelledby="demo-h">
+  <span class="rail" aria-hidden="true"><span class="rail-fill"></span></span><span class="stop" aria-hidden="true"></span>
+  <div class="demo-head">
+    <p class="label mono" data-type>03 — Try it</p>
+    <div class="intro-row"><h2 class="title" id="demo-h">From 90,000 containers<span class="serif">to the one that’s late.</span></h2>
+    <p>Follow one delay through Orrery: from the whole network, to the late route, the trip behind it and the container, ending with a sentence you can read to the customer.</p></div>
+    <a class="skip-demo" href="#honest">Skip the demo <svg class="i" aria-hidden="true"><use href="#i-arrow-down"/></svg></a>
+  </div>
+  <div class="demo-track">
+    <div class="demo-sticky">
+      <div class="tabs" role="tablist" aria-label="Demo steps">
+        <button class="tab" role="tab" id="tab-0" aria-controls="panel" aria-selected="true"><span class="n">01</span><span class="t">Network</span><span class="q">Is anything wrong?</span></button>
+        <button class="tab" role="tab" id="tab-1" aria-controls="panel" aria-selected="false" tabindex="-1"><span class="n">02</span><span class="t">Route</span><span class="q">Where on this route?</span></button>
+        <button class="tab" role="tab" id="tab-2" aria-controls="panel" aria-selected="false" tabindex="-1"><span class="n">03</span><span class="t">Trip</span><span class="q">What’s happening?</span></button>
+        <button class="tab" role="tab" id="tab-3" aria-controls="panel" aria-selected="false" tabindex="-1"><span class="n">04</span><span class="t">Container</span><span class="q">Why is it late?</span></button>
+      </div>
+      <div class="panel" id="panel" role="tabpanel" aria-labelledby="tab-0">
+        <div>
+          <div class="view p">
+            <div class="stage on" data-stage="0"><div class="card v-wide"><div class="card-h"><b>Routes, coloured by status</b><span class="note" style="margin-left:auto">10 of 40 ports</span><span class="toggle"><span class="on">Diagram</span><span>Map</span></span></div><div class="dslot"></div><div class="legend"><span class="badge on"><svg class="i"><use href="#i-status-on-time"/></svg>On time · 4</span><span class="badge late"><svg class="i"><use href="#i-status-late"/></svg>Late · 1</span><span class="badge nd"><svg class="i"><use href="#i-status-no-data"/></svg>No recent data · 1</span><span class="hint">Thin = on time. A dot on a line = that route stops there.</span></div></div></div>
+            <div class="stage" data-stage="1"><div class="card v-wide">
+              <div class="rhead"><div><span class="code">FEN</span><h4>Far East–North Europe</h4><div class="meta">Shanghai <svg class="i" aria-label="to"><use href="#i-arrow-right"/></svg> Hamburg · 8 stops · 11 trips under way</div></div><div style="text-align:right"><span class="badge late"><svg class="i"><use href="#i-status-late"/></svg>Late</span><div class="meta" style="justify-content:flex-end;margin-top:4px">3 of 11 trips late</div></div></div>
+              <div class="axis" aria-label="Stops on this route"><span>Shanghai</span><span>Ningbo</span><span>Singapore</span><span class="hold">Colombo</span><span>Port Said</span><span>Algeciras</span><span>Rotterdam</span><span>Hamburg</span></div>
+              <div class="trip"><div><div class="id">FEN-0412 <span class="badge late"><svg class="i"><use href="#i-status-late"/></svg>Late · +2 days</span></div><small>MV Kestrel Bay · berth expected 1 Dec</small><small>Rotterdam: was 14 Dec, now 16 Dec</small></div><div><div class="bar" style="--s:44%"></div><div class="bar-l">Waiting at Colombo</div></div><button class="pl" type="button" data-go="2">Open trip <svg class="i"><use href="#i-arrow-right"/></svg></button></div>
+              <div class="trip"><div><div class="id">FEN-0415 <span class="badge late"><svg class="i"><use href="#i-status-late"/></svg>Late · +2 days</span></div><small>MV Harlow Strait · expect about 2 days’ wait</small><small>Rotterdam: was 19 Dec, now 21 Dec</small></div><div><div class="bar" style="--s:36%"></div><div class="bar-l">Heading to Colombo</div></div><span class="pl" style="color:var(--p-muted)">Open trip</span></div>
+              <div class="trip"><div><div class="id">FEN-0409 <span class="badge late"><svg class="i"><use href="#i-status-late"/></svg>Late · +1 day</span></div><small>MV Saltmarsh · now sailing to Port Said</small><small>Rotterdam: was 9 Dec, now 10 Dec</small></div><div><div class="bar" style="--s:56%"></div><div class="bar-l">Left Colombo</div></div><span class="pl" style="color:var(--p-muted)">Open trip</span></div>
+              <div class="more"><span class="badge on"><svg class="i"><use href="#i-status-on-time"/></svg>+8 trips</span>all on time · next arrival Hamburg 6 Dec<span class="pl">Show all 11 <svg class="i"><use href="#i-chevron-down"/></svg></span></div>
+            </div></div>
+            <div class="stage" data-stage="2"><div class="card v-wide">
+              <div class="rhead"><div><span class="code">FEN-0412</span><h4>MV Kestrel Bay</h4><div class="meta">Left Shanghai 18 Nov · 812 containers on board · updated 10:42 UTC</div></div><div style="text-align:right"><span class="badge late"><svg class="i"><use href="#i-status-late"/></svg>Late · +2 days</span><div class="meta" style="justify-content:flex-end;margin-top:4px">Delay starts at Colombo</div></div></div>
+              <div class="more" style="margin:0 0 8px"><span class="badge on"><svg class="i"><use href="#i-status-on-time"/></svg>+3 stops</span>Shanghai, Ningbo, Singapore · all on time</div>
+              <table class="stops"><thead><tr><th>Stop</th><th>What’s happening</th><th>Planned</th><th>Expected now</th><th>Change</th></tr></thead><tbody>
+                <tr class="here"><td><b>Colombo</b><small>Here now</small></td><td>Waiting offshore for a berth since 29 Nov. Too many ships arrived at once.</td><td>29 Nov</td><td><b>1 Dec</b></td><td><span class="badge late"><svg class="i"><use href="#i-status-late"/></svg>+2 days</span></td></tr>
+                <tr><td><b>Port Said</b><small>Next stop</small></td><td>Pushed back by the wait at Colombo</td><td>6 Dec</td><td><b>8 Dec</b></td><td><span class="badge late"><svg class="i"><use href="#i-status-late"/></svg>+2 days</span></td></tr>
+                <tr><td><b>Rotterdam</b><small>2 customers waiting here</small></td><td>Same 2-day shift</td><td>14 Dec</td><td><b>16 Dec</b></td><td><span class="badge late"><svg class="i"><use href="#i-status-late"/></svg>+2 days</span></td></tr>
+                <tr><td><b>Hamburg</b><small>Last stop</small></td><td>Same 2-day shift</td><td>16 Dec</td><td><b>18 Dec</b></td><td><span class="badge late"><svg class="i"><use href="#i-status-late"/></svg>+2 days</span></td></tr>
+              </tbody></table>
+              <div class="more" style="margin-top:12px"><b style="color:var(--p-text)">Containers to look at</b> ORRU 204719 3 · Halden Home Goods · Rotterdam<button class="pl" type="button" data-go="3">Open container <svg class="i"><use href="#i-arrow-right"/></svg></button></div>
+            </div></div>
+            <div class="stage" data-stage="3"><div class="card v-wide">
+              <div class="rhead"><div><span class="code" style="display:inline-flex;gap:4px;align-items:center"><svg class="i" style="width:12px;height:12px"><use href="#i-arrow-left"/></svg>FEN-0412 · MV Kestrel Bay</span><h4 style="font-family:var(--mono);font-weight:500;font-size:20px">ORRU 204719 3 <span class="badge late" style="font-family:var(--p-sans)"><svg class="i"><use href="#i-status-late"/></svg>Late · +2 days</span></h4><div class="meta">40 ft container · Halden Home Goods · Shanghai <svg class="i" aria-label="to"><use href="#i-arrow-right"/></svg> Rotterdam</div></div></div>
+              <div class="card" style="background:#fff">
+                <div class="card-h"><span class="mono" style="font-size:10px;color:var(--p-muted)">The short answer</span><button class="copy-btn" type="button" data-copy="Late by 2 days. Its ship is waiting off Colombo because the port is congested. It should now reach Rotterdam on 16 December instead of 14 December."><svg class="i" aria-hidden="true"><use href="#i-copy"/></svg><span>Copy answer for the customer</span></button></div>
+                <p class="answer">Late by 2 days. Its ship is waiting off Colombo because the port is congested. It should now reach Rotterdam on 16 December instead of 14 December.</p>
+                <div class="facts"><div>Where it is now<b>On MV Kestrel Bay, off Colombo</b>Since 29 Nov</div><div>New arrival<b>Rotterdam, 16 Dec</b>Was 14 Dec</div><div>Ready to collect<b>17 Dec</b>Was 15 Dec</div></div>
+                <div class="journey"><div>Loaded<b>Shanghai</b>18 Nov</div><div>Sailed via<b>Singapore</b>24 Nov</div><div class="h">Waiting off<b>Colombo</b>Here now</div><div class="f">Unloaded<b>Rotterdam</b>16 Dec</div><div class="f">Ready<b>Collect</b>17 Dec</div></div>
+              </div>
+            </div></div>
+          </div>
+          <p class="pan-hint mono"><svg class="i" aria-hidden="true"><use href="#i-arrows-left-right"/></svg>Drag to see the whole view</p>
+        </div>
+        <div class="side">
+          <p class="step mono" id="d-step">Step 1 of 4 · Network</p>
+          <h3 id="d-q">Is anything wrong?</h3>
+          <p id="d-a">Six routes, one amber. Everything that’s fine is drawn thin and quiet, so the problem is the first thing you see.</p>
+          <div class="next" aria-live="polite"><span class="mono">What you’d do next</span><p id="d-n">Open the amber route to see which of its 11 trips are late, and where the delay starts.</p></div>
+          <p class="kbd">Keyboard: Tab to a route, Enter to open it, Esc to go back a level.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="sec amber" id="honest" aria-labelledby="honest-h">
+  <span class="rail" aria-hidden="true"><span class="rail-fill"></span></span><span class="stop" aria-hidden="true"></span>
+  <p class="label mono" data-type>04 — Honest by design</p>
+  <div class="intro-row"><h2 class="title" id="honest-h">Stopped isn’t slowed.<span class="serif">Orrery knows the difference.</span></h2>
+  <p>Orrery is honest about what it knows. Every status has a shape and a word as well as a colour, so it holds up for colour-blind readers and in greyscale.</p></div>
+  <hr class="rule">
+  <div class="cards3" data-in>
+    <div class="card3">
+      <div class="mini"><span class="mono">FEN · AMX · GEX can’t pass</span>
+        <svg viewBox="0 0 344 110" aria-hidden="true"><g class="ln" style="--len:304"><path d="M20 50H324" stroke="#c2412d" stroke-width="3" stroke-linecap="round" fill="none" pathLength="304"/></g>
+        <path class="mk" d="M172 40l10 10-10 10-10-10z" fill="#c2412d" stroke="#fff" stroke-width="2"/><text x="172" y="86" text-anchor="middle" font-family="IBM Plex Sans" font-size="12" font-weight="500" fill="#17181a">Port Said · closed</text></svg></div>
+      <span class="badge dis"><svg class="i"><use href="#i-status-disrupted"/></svg>Port Said</span>
+      <h3>Stopped, not slowed</h3>
+      <p>When a port closes, the routes that can’t get through turn red, with a diamond and a plain sentence. The worse status always wins.</p>
+    </div>
+    <div class="card3">
+      <div class="mini"><span class="mono">NEX · no update since 04:40</span>
+        <svg viewBox="0 0 344 110" aria-hidden="true"><path d="M20 50H200" stroke="#8a8f98" stroke-width="3" stroke-dasharray="6 6" stroke-linecap="round" fill="none"/><path class="ln" style="--len:124" d="M200 50H324" stroke="#dededa" stroke-width="3" fill="none" pathLength="124"/>
+        <circle class="mk" cx="200" cy="50" r="8" fill="#fff" stroke="#8a8f98" stroke-width="2" stroke-dasharray="3 2.5"/><text x="200" y="86" text-anchor="middle" font-family="IBM Plex Sans" font-size="12" font-weight="500" fill="#17181a">Last seen 6 h ago</text></svg></div>
+      <span class="badge nd"><svg class="i"><use href="#i-status-no-data"/></svg>Status unknown</span>
+      <h3>Quiet isn’t on time</h3>
+      <p>When an operator goes silent, Orrery says who and since when, shows the last known position, and never paints it green.</p>
+    </div>
+    <div class="card3">
+      <div class="mini"><span class="mono">Both stop at Colombo</span>
+        <svg viewBox="0 0 344 110" aria-hidden="true"><path class="ln" style="--len:304" d="M20 40H324" stroke="#9a6400" stroke-width="4" stroke-linecap="round" fill="none" pathLength="304"/><path class="ln" style="--len:304" d="M20 66H324" stroke="#2f8f6b" stroke-width="2" stroke-linecap="round" fill="none" pathLength="304"/>
+        <rect x="163" y="30" width="18" height="46" rx="9" fill="#fff" stroke="#17181a" stroke-width="1.5"/><path class="mk" d="M172 34l6 10h-12z" fill="#9a6400" stroke="#fff" stroke-width="1.2"/>
+        <text x="172" y="96" text-anchor="middle" font-family="IBM Plex Sans" font-size="12" font-weight="600" fill="#17181a">Colombo</text><text x="22" y="32" font-family="IBM Plex Mono" font-size="10" fill="#9a6400">FEN</text><text x="22" y="84" font-family="IBM Plex Mono" font-size="10" fill="#2f8f6b">ISX</text></svg></div>
+      <span class="badge on"><svg class="i"><use href="#i-status-on-time"/></svg>ISX · on time</span>
+      <h3>Touched isn’t harmed</h3>
+      <p>ISX stops at Colombo too, but its ships are on time, so it stays calm. Only routes that are actually delayed get colour.</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="teams" aria-labelledby="teams-h">
+  <span class="rail" aria-hidden="true"><span class="rail-fill"></span></span><span class="stop" aria-hidden="true"></span>
+  <p class="label mono" data-type>05 — For teams</p>
+  <h2 class="title" id="teams-h">Built for the people who keep<span class="serif">the network moving.</span></h2>
+  <div class="team-rows">
+    <div class="team"><span class="stop minor" aria-hidden="true"></span>
+      <div class="txt"><span class="mono">05.1 — For network planners</span><h3>Catch delays before customers call.</h3><p>The network view shows only the routes running late. Four clicks later you know which customers need a call.</p><a class="link" href="#demo">See the network view <svg class="i" aria-hidden="true"><use href="#i-arrow-right"/></svg></a></div>
+      <div class="tmini" aria-hidden="true"><span class="mono">FEN · trips</span>
+        <div class="tbar"><div class="track" style="--s:50%"></div><small>Waiting at Colombo</small></div>
+        <div class="tbar"><div class="track" style="--s:38%"></div><small>Heading to Colombo</small></div>
+        <div class="tbar"><div class="track" style="--s:62%"></div><small>Left Colombo</small></div></div>
+    </div>
+    <div class="team"><span class="stop minor" aria-hidden="true"></span>
+      <div class="txt"><span class="mono">05.2 — For customer service</span><h3>Answer “where’s my container?” in one sentence.</h3><p>Type a container number and get its route, last port and expected arrival as a sentence you can read out on the phone.</p><a class="link" href="#demo" data-jump="3">See the container view <svg class="i" aria-hidden="true"><use href="#i-arrow-right"/></svg></a></div>
+      <div class="tmini"><span class="mono" style="color:var(--ink-soft)">The short answer</span><p class="short">Late by 2 days. Its ship is waiting off Colombo. It should now reach Rotterdam on 16 December.</p>
+        <button class="copy-btn" type="button" data-copy="Late by 2 days. Its ship is waiting off Colombo. It should now reach Rotterdam on 16 December."><svg class="i" aria-hidden="true"><use href="#i-copy"/></svg><span>Copy answer for the customer</span></button></div>
+    </div>
+    <div class="team"><span class="stop minor" aria-hidden="true"></span>
+      <div class="txt"><span class="mono">05.3 — For the co-op board</span><h3>One shared picture across every member.</h3><p>Every member carrier sees the same routes and the same statuses, so board meetings start from facts, not spreadsheets.</p><a class="link" href="#cta">See how sharing works <svg class="i" aria-hidden="true"><use href="#i-arrow-right"/></svg></a></div>
+      <div class="tmini" aria-hidden="true"><span class="mono" style="color:var(--ink-soft)">This week, across the co-op</span>
+        <div class="stat"><small>Port problems</small><b>1</b></div><div class="stat"><small>Trips caught</small><b>3 of 214</b></div><div class="stat"><small>Customers warned before they called</small><b>2 of 2</b></div></div>
+    </div>
+  </div>
+</section>
+
+<section class="sec principles" aria-label="Principles">
+  <span class="rail" aria-hidden="true"><span class="rail-fill"></span></span>
+  <div class="pr-row">
+    <div><span class="n">01</span><h3>Colour never works alone</h3><p>Every status has a shape and a word.</p></div>
+    <div><span class="n">02</span><h3>Plain words, not jargon</h3><p>Routes and trips, not lanes and voyages.</p></div>
+    <div><span class="n">03</span><h3>Never stale as live</h3><p>If data stops, Orrery says so.</p></div>
+    <div><span class="n">04</span><h3>Works on the call</h3><p>The container view fits a phone.</p></div>
+  </div>
+</section>
+
+<section class="sec cta" id="cta" aria-labelledby="cta-h" data-in>
+  <span class="rail" aria-hidden="true"></span><span class="stop end" aria-hidden="true"></span>
+  <div class="glow" aria-hidden="true"></div>
+  <p class="label mono" data-type>06 — Terminus</p>
+  <h2 id="cta-h">Your network,<span class="serif">readable at any scale.</span></h2>
+  <p>See your own routes in a 30-minute walkthrough with the team behind the Tidewell pilot.</p>
+  <div class="actions"><a class="btn btn-primary" href="mailto:walkthrough@orrery.example?subject=Orrery%20walkthrough">Book a walkthrough</a><a class="btn btn-ghost" href="#demo" data-jump="0">Try the demo again <svg class="i" aria-hidden="true"><use href="#i-arrow-up"/></svg></a></div>
+</section>
+</main>
+
+<footer>
+  <div class="f-top">
+    <div><a class="brand" href="#top" aria-label="Orrery, back to top"><svg viewBox="0 0 26 26" aria-hidden="true"><circle cx="13" cy="13" r="11" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="13" cy="13" r="3.6" fill="currentColor"/><circle cx="21.2" cy="5.8" r="2.2" fill="#c98a12"/></svg>Orrery</a><p>Read your network at any scale.</p></div>
+    <div class="f-cols">
+      <div><span class="mono" style="color:var(--ink-soft)">Product</span><a href="#demo">Network view</a><a href="#demo">Demo</a><a href="#honest">Accessibility</a></div>
+      <div><span class="mono" style="color:var(--ink-soft)">Company</span><a href="#cta">About</a><a href="#cta">Careers</a><a href="#cta">Contact</a></div>
+    </div>
+  </div>
+  <p class="legal">© 2026 Orrery. Orrery and the Tidewell Carriers Co-op are fictional, made for a design portfolio. Port names are real; all operations data is invented.</p>
+</footer>
+
+<script>
+(function(){
+const html=document.documentElement;
+const RM=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+html.classList.remove('nojs'); html.classList.add('js'); if(RM) html.classList.add('rm');
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
+const vh=()=>window.innerHeight, isSm=()=>window.innerWidth<=860;
+const navH=()=>isSm()?62:72;
+
+/* ---- diagrams ---- */
+const tpl=$('#diagram-tpl');
+$$('.dslot').forEach((slot,i)=>{ slot.appendChild(tpl.content.cloneNode(true)); });
+const heroDiag=$('.hero .diagram'), demoDiag=$('.demo .diagram');
+if(heroDiag){ heroDiag.removeAttribute('role'); heroDiag.removeAttribute('aria-label');
+  $$('.route',heroDiag).forEach(g=>{g.removeAttribute('tabindex');g.removeAttribute('role');g.style.pointerEvents='none';});
+  $$('button',heroDiag).forEach(b=>b.tabIndex=-1);
+  if(!RM) heroDiag.classList.add('intro'); }
+
+/* ---- menu ---- */
+const mb=$('.menu-btn'), mp=$('#menu');
+mb.addEventListener('click',()=>{ const o=mb.getAttribute('aria-expanded')==='true'; mb.setAttribute('aria-expanded',String(!o)); mp.classList.toggle('open',!o); });
+$$('a',mp).forEach(a=>a.addEventListener('click',()=>{ mb.setAttribute('aria-expanded','false'); mp.classList.remove('open'); }));
+
+/* ---- hero: scale window, tags, branch, dots ---- */
+const hero=$('.hero'), stage=$('.hero-stage'), win=$('.window',stage), inner=$('.window-inner',stage);
+const dots=$('.dotfield');
+(function(){ let s=7, r=()=>((s=s*16807%2147483647)/2147483647); let out=''; for(let i=0;i<90;i++){ const x=r()*100, y=r()*100; const a=r()<.12; out+=`<circle cx="${x.toFixed(2)}%" cy="${y.toFixed(2)}%" r="${a?1.6:1.3}" fill="${a?'#c98a12':'#c9c9c4'}"/>`; } dots.innerHTML=out; })();
+let heroScale=1;
+function layoutHero(){
+  const W=stage.clientWidth;
+  if(isSm()){
+    heroScale=.62; inner.style.transform=`scale(${heroScale})`; // measure
+    const hold=$('.holdup',inner).getBoundingClientRect(), ir=inner.getBoundingClientRect();
+    const rx=(hold.left+hold.width/2-ir.left)/heroScale, ry=(hold.top+hold.height/2-ir.top)/heroScale;
+    inner.style.transform=`translate(${(W*.34-rx*heroScale).toFixed(1)}px,${(120-ry*heroScale).toFixed(1)}px) scale(${heroScale})`;
+    win.style.height='';
+  } else { heroScale=Math.min(1,W/1056); inner.style.transform=`scale(${heroScale})`; win.style.height=(inner.offsetHeight*heroScale)+'px'; }
+  placeTags(); placeBranch();
+}
+function rel(el){ const r=el.getBoundingClientRect(), s=stage.getBoundingClientRect(); return {x:r.left-s.left,y:r.top-s.top,w:r.width,h:r.height,cx:r.left-s.left+r.width/2,cy:r.top-s.top+r.height/2}; }
+function placeTags(){
+  const W=stage.clientWidth, wr=rel(win), wide=window.innerWidth>=1280, sm=isSm();
+  const tgt={hold:$('.holdup',inner), rot:$('.rot',inner), plus4:$('.plus4',inner)};
+  const par=sm||!wide?0:window.scrollY*0.04;
+  const lines=[];
+  $$('.tag',stage).forEach(t=>{
+    const k=t.dataset.t, g=rel(tgt[k]); let x,y;
+    if(k==='hold'){ if(wide){x=-160;y=g.cy+110;} else {x=0;y=wr.h+20;} }
+    if(k==='rot'){ x=W-88; y=g.cy-170; t.style.display=wide?'':'none'; }
+    if(k==='plus4'){ x=W-28; y=g.cy+90; t.style.display=wide?'':'none'; }
+    y-=par*(k==='hold'?1:-.6);
+    t.style.left=x+'px'; t.style.top=y+'px';
+    if(t.style.display==='none') return;
+    const tw=t.offsetWidth, th=t.offsetHeight;
+    const cand=[[x,y+th/2],[x+tw,y+th/2],[x+24,y],[x+24,y+th],[x+tw-24,y],[x+tw-24,y+th]];
+    let best=cand[0],bd=1e9; for(const c of cand){ const d=Math.hypot(c[0]-g.cx,c[1]-g.cy); if(d<bd){bd=d;best=c;} }
+    const gx=clamp(g.cx,wr.x+4,wr.x+wr.w-4), gy=clamp(g.cy,wr.y+4,wr.y+wr.h-4);
+    lines.push(`<path d="M${best[0]} ${best[1]}L${gx} ${gy}" stroke="${k==='hold'?'#9a6400':'#6a6c72'}" stroke-width="1" opacity=".7"/><circle cx="${gx}" cy="${gy}" r="3" fill="${k==='hold'?'#9a6400':'#6a6c72'}" opacity=".8"/>`);
+  });
+  $('.tag-lines',stage).innerHTML=lines.join('');
+}
+function placeBranch(){
+  const br=$('.branch',stage), live=$('.live',stage), hr=hero.getBoundingClientRect(), sr=stage.getBoundingClientRect();
+  const railX=parseFloat(getComputedStyle(hero.querySelector('.rail')).left)+1 + (hr.left-sr.left);
+  const by=isSm()?48:132*heroScale;
+  const w=-railX+2, h=by+4;
+  br.style.left=(railX-1)+'px'; br.style.top='0px'; br.setAttribute('width',w); br.setAttribute('height',h); br.style.width=w+'px'; br.style.height=h+'px';
+  $('path',br).setAttribute('d',`M1 ${Math.max(0,by-70)}V${by-14}Q1 ${by} 15 ${by}H${w-1}`);
+  const c=$('circle',br); c.setAttribute('cx',w-1); c.setAttribute('cy',by);
+  live.style.left=(railX+16)+'px'; live.style.top=(by-22)+'px'; live.style.display=isSm()?'none':'';
+}
+window.addEventListener('resize',()=>{ layoutHero(); positionStops(); });
+if(document.fonts) document.fonts.ready.then(()=>{ layoutHero(); positionStops(); });
+
+/* ---- rails, stops, typed labels ---- */
+const secs=$$('.sec');
+function positionStops(){
+  secs.forEach(s=>{ const st=[...s.children].find(c=>c.classList&&c.classList.contains('stop')&&!c.classList.contains('first')&&!c.classList.contains('end')); const lab=$('.label',s);
+    if(st&&lab){ st.style.top=(lab.offsetTop+lab.offsetHeight/2-7)+'px'; } });
+  $$('.team').forEach(t=>{ const st=$('.stop.minor',t), m=$('.mono',t); if(!st||!m) return; const tl=t.getBoundingClientRect(), ml=m.getBoundingClientRect(), sec=t.closest('.sec').getBoundingClientRect(); const railX=parseFloat(getComputedStyle(t.closest('.sec').querySelector('.rail')).left); st.style.left=(railX-4-(tl.left-sec.left))+'px'; st.style.top=(ml.top-tl.top+ml.height/2-5)+'px'; });
+  const cta=$('.cta'), end=$('.stop.end',cta), lab=$('.label',cta);
+  if(lab){ end.style.top=(lab.offsetTop+lab.offsetHeight/2-7)+'px'; $('.rail',cta).style.height=(lab.offsetTop+lab.offsetHeight/2)+'px'; }
+}
+const typed=new WeakSet();
+$$('.label[data-type]').forEach(l=>{ l.dataset.full=l.textContent; l.setAttribute('aria-label',l.textContent); if(!RM){ l.textContent=''; } });
+function typeIn(l){ if(typed.has(l)) return; typed.add(l); if(RM){ l.textContent=l.dataset.full; return; } const s=l.dataset.full; let i=0; const t=setInterval(()=>{ l.textContent=s.slice(0,++i); if(i>=s.length) clearInterval(t); },22); }
+
+/* ---- board flip ---- */
+const flipCells=$$('[data-flip]'); let flipped=false;
+function flip(){ if(flipped) return; flipped=true; if(RM) return;
+  flipCells.forEach((el,ci)=>{ const fin=el.textContent; const L='ABCDEFGHIJKLMNOPQRSTUVWXYZ', D='0123456789'; const start=performance.now()+ci*120, dur=300+fin.length*35;
+    const tick=now=>{ const p=(now-start)/dur; if(p<0){ requestAnimationFrame(tick); return; } if(p>=1){ el.textContent=fin; return; }
+      el.textContent=[...fin].map((c,i)=> i/fin.length < p ? c : (/[0-9]/.test(c)?D[Math.random()*10|0]:/[A-Z]/.test(c)?L[Math.random()*26|0]:c)).join(''); requestAnimationFrame(tick); };
+    requestAnimationFrame(tick); }); }
+
+/* ---- problem reveal + strike ---- */
+const rv=$('[data-words]'); const words=[];
+if(rv){ const txt=rv.textContent; rv.setAttribute('aria-label',txt); rv.innerHTML=txt.split(' ').map(w=>`<span class="w" aria-hidden="true">${w}</span>`).join(' '); words.push(...$$('.w',rv)); if(RM) words.forEach(w=>w.classList.add('on')); }
+const strike=$('.strike');
+
+/* ---- how it works ---- */
+const how=$('#how'), levels=$$('.lv'), ads=$$('.orbit .ad');
+
+/* ---- in-view ---- */
+const io=new IntersectionObserver(es=>es.forEach(e=>{ if(e.isIntersecting){ e.target.classList.add('in'); if(e.target.classList.contains('cta')) setTimeout(()=>$('.stop.end').classList.add('on'),RM?0:700); if(e.target.classList.contains('board')) flip(); io.unobserve(e.target);} }),{threshold:.35});
+$$('[data-in]').forEach(el=>io.observe(el)); io.observe($('.board')); if(strike) io.observe(strike);
+
+/* ---- demo ---- */
+const STEPS=[
+ {k:'Network',q:'Is anything wrong?',a:'Six routes, one amber. Everything that’s fine is drawn thin and quiet, so the problem is the first thing you see.',n:'Open the amber route to see which of its 11 trips are late, and where the delay starts.'},
+ {k:'Route',q:'Where on this route?',a:'Three of FEN’s 11 trips are late, and all three trace back to one port: Colombo, where ships are waiting for a berth.',n:'Open FEN-0412, the trip that has been waiting longest.'},
+ {k:'Trip',q:'What’s happening?',a:'MV Kestrel Bay has waited off Colombo since 29 Nov. Every stop after it shifts by two days; the stops it already made were on time, so they fold away.',n:'Open a container a customer is waiting for in Rotterdam.'},
+ {k:'Container',q:'Why is it late?',a:'One sentence in plain words, ready to read out or paste into an email. If the berth slips, the dates update on their own.',n:'Copy the answer and send the delay notice before the customer calls.'}];
+const tabs=$$('.tab'), stages=$$('.stage'), track=$('.demo-track'), sticky=$('.demo-sticky'), panel=$('#panel');
+let cur=0;
+function setStep(i){ if(i===cur) return; cur=i;
+  tabs.forEach((t,j)=>{ t.setAttribute('aria-selected',String(j===i)); t.tabIndex=j===i?0:-1; });
+  panel.setAttribute('aria-labelledby','tab-'+i);
+  stages.forEach((s,j)=>s.classList.toggle('on',j===i));
+  const S=STEPS[i]; $('#d-step').textContent=`Step ${i+1} of 4 · ${S.k}`; $('#d-q').textContent=S.q; $('#d-a').textContent=S.a; $('#d-n').textContent=S.n;
+  centerView();
+  if(isSm()) tabs[i].scrollIntoView({inline:'nearest',block:'nearest'});
+}
+function centerView(){ const v=$('.view'); if(!isSm()||cur!==0){ v.scrollTo({left:0,top:0}); return; } const h=$('.holdup',v); if(!h) return; const hr=h.getBoundingClientRect(), vr=v.getBoundingClientRect(); v.scrollLeft+=hr.left-vr.left-v.clientWidth*.35; v.scrollTop+=hr.top-vr.top-v.clientHeight*.4; }
+const pinned=()=>!RM;
+const stepLen=()=>isSm()?.5:.7;
+function trackTop(){ return track.getBoundingClientRect().top+window.scrollY; }
+function goStep(i,scroll){ if(pinned()&&scroll!==false){ const y=trackTop()-navH()+i*stepLen()*vh()+(i?6:0); window.scrollTo({top:y,behavior:RM?'auto':'smooth'}); setStep(i);} else setStep(i); }
+tabs.forEach((t,i)=>{ t.addEventListener('click',()=>goStep(i)); t.addEventListener('keydown',e=>{ let j=null; if(e.key==='ArrowRight') j=(i+1)%4; if(e.key==='ArrowLeft') j=(i+3)%4; if(e.key==='Home') j=0; if(e.key==='End') j=3; if(j!==null){ e.preventDefault(); tabs[j].focus(); goStep(j);} }); });
+document.addEventListener('click',e=>{ const g=e.target.closest('[data-go]'); if(g&&!g.closest('.hero')){ e.preventDefault(); goStep(+g.dataset.go); } const jp=e.target.closest('[data-jump]'); if(jp){ e.preventDefault(); goStep(+jp.dataset.jump); } });
+$$('.hero [data-go]').forEach(b=>b.addEventListener('click',e=>{e.preventDefault();goStep(1);}));
+panel.addEventListener('keydown',e=>{ if(e.key==='Escape'&&cur>0){ goStep(cur-1); tabs[cur].focus(); } });
+// route tooltips + keyboard
+if(demoDiag){ const view=$('.view'); const tip=document.createElement('div'); tip.className='rtip'; tip.setAttribute('aria-hidden','true'); view.appendChild(tip);
+  const show=g=>{ const s=g.dataset.s, lab={on:'On time',late:'Late',nd:'No recent data'}[s], ic={on:'on-time',late:'late',nd:'no-data'}[s];
+    tip.innerHTML=`<span class="badge ${s}"><svg class="i"><use href="#i-status-${ic}"/></svg>${lab}</span><b>${g.dataset.route}</b>${g.dataset.name}${s==='late'?' · click to open':''}`;
+    const r=g.getBoundingClientRect(), v=view.getBoundingClientRect(); tip.style.left=(r.left-v.left+view.scrollLeft+r.width/2-80)+'px'; tip.style.top=(r.top-v.top+view.scrollTop-38)+'px'; tip.classList.add('show'); };
+  $$('.route',demoDiag).forEach(g=>{ g.addEventListener('mouseenter',()=>show(g)); g.addEventListener('focus',()=>show(g)); g.addEventListener('mouseleave',()=>tip.classList.remove('show')); g.addEventListener('blur',()=>tip.classList.remove('show'));
+    g.addEventListener('keydown',e=>{ if((e.key==='Enter'||e.key===' ')&&g.dataset.go){ e.preventDefault(); goStep(1);} });
+    if(g.dataset.go) g.addEventListener('click',()=>goStep(1)); }); }
+
+/* ---- copy ---- */
+const live=document.createElement('div'); live.className='sr'; live.setAttribute('aria-live','polite'); document.body.appendChild(live);
+$$('[data-copy]').forEach(b=>b.addEventListener('click',async()=>{ try{ await navigator.clipboard.writeText(b.dataset.copy); }catch(e){} const sp=$('span',b), u=$('use',b), old=sp.textContent; b.classList.add('done'); sp.textContent='Copied'; u.setAttribute('href','#i-check'); live.textContent='Answer copied to the clipboard.'; setTimeout(()=>{ b.classList.remove('done'); sp.textContent=old; u.setAttribute('href','#i-copy'); },2000); }));
+
+/* ---- scroll loop ---- */
+let ticking=false;
+function onScroll(){ ticking=false; const H=vh();
+  secs.forEach(s=>{ const r=s.getBoundingClientRect(); if(r.bottom<-50||r.top>H+50) return;
+    if(!RM) s.style.setProperty('--p',clamp((H*.6-r.top)/r.height,0,1).toFixed(3));
+    const st=[...s.children].find(c=>c.classList&&c.classList.contains('stop')&&!c.classList.contains('end'));
+    if(st&&r.top+st.offsetTop<H*.6){ st.classList.add('on'); const l=$('.label[data-type]',s); if(l) typeIn(l); }
+    $$('.stop.minor',s).forEach(m=>{ if(m.getBoundingClientRect().top<H*.6) m.classList.add('on'); }); });
+  const cl=$('.cta .label[data-type]'); if(cl&&cl.getBoundingClientRect().top<H*.75) typeIn(cl);
+  if(words.length&&!RM){ const r=rv.getBoundingClientRect(); const p=clamp((H*.8-r.top)/(r.height+H*.3),0,1); const n=Math.round(p*words.length); words.forEach((w,i)=>w.classList.toggle('on',i<n)); }
+  if(how&&!RM){ const ol=$('.levels:not(.lbl2)',how).getBoundingClientRect(); const p=clamp((H*.62-ol.top)/ol.height,0,.999); const a=ol.top<H*.62?Math.floor(p*4):-1; levels.forEach(l=>l.classList.toggle('on',+l.dataset.l<=a)); ads.forEach(d=>d.classList.toggle('on',+d.dataset.l<=a)); }
+  if(pinned()){ const d=window.scrollY+navH()-trackTop(), L=stepLen()*H; const i=d<L?0:d<2*L?1:d<3*L?2:3; if(d>-H) setStep(i);
+    const f=clamp((d-(3*L+.3*H))/(.3*H),0,1); sticky.style.opacity=(1-.4*f).toFixed(2); }
+  if(window.innerWidth>=1280) placeTags();
+}
+window.addEventListener('scroll',()=>{ if(!ticking){ ticking=true; requestAnimationFrame(onScroll);} },{passive:true});
+if(RM){ levels.forEach(l=>l.classList.add('on')); ads.forEach(d=>d.classList.add('on')); $$('.stop').forEach(s=>s.classList.add('on')); }
+layoutHero(); positionStops(); onScroll(); centerView(); window.addEventListener('resize',centerView);
+})();
+
+</script>
+</body>
+</html>
