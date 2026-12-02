@@ -116,7 +116,7 @@ h2.title .serif{display:block;font-size:1.1em;line-height:1.05;color:var(--ink)}
 .hero .actions{position:relative;display:flex;gap:12px;justify-content:center;margin-top:32px}
 .hero-stage{position:relative;margin:96px auto 0;max-width:1056px}
 .window{position:relative;background:var(--p-surface);border:1px solid var(--p-line);border-radius:14px;box-shadow:0 30px 60px -30px rgba(18,19,20,.25),0 2px 6px rgba(18,19,20,.05);overflow:hidden;text-align:left}
-.window-inner{width:1056px;transform-origin:0 0}
+.window-inner{width:1440px;transform-origin:0 0}
 .tags{position:absolute;inset:0;pointer-events:none}
 .tag{position:absolute;font-family:var(--mono);font-size:11px;font-weight:500;letter-spacing:.06em;padding:5px 9px;background:var(--surface);border:1px solid var(--ink);color:var(--ink);white-space:nowrap}
 .tag.amber{background:var(--amber-tint);border-color:var(--amber-strong);color:var(--amber-strong)}
@@ -147,8 +147,8 @@ h2.title .serif{display:block;font-size:1.1em;line-height:1.05;color:var(--ink)}
 .p-head h3{margin:0;font-size:24px;font-weight:600}
 .p-head .sub{color:var(--p-muted);font-size:12px;margin-top:2px}
 .p-head .sum{font-size:13px;font-weight:500}
-.p-grid{display:grid;grid-template-columns:1fr 300px;gap:24px}
-.card{background:var(--p-surface);border:1px solid var(--p-line);border-radius:12px;padding:20px 24px}
+.p-grid{display:grid;grid-template-columns:minmax(0,1fr) 336px;gap:24px}
+.card{background:var(--p-surface);border:1px solid var(--p-line);border-radius:12px;padding:24px}
 .card-h{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:8px}
 .card-h b{font-weight:600;font-size:14px}
 .card-h .note{color:var(--p-muted);font-size:12px}
@@ -481,7 +481,7 @@ footer{border-top:1px solid var(--grid);padding:64px var(--pr) 40px var(--pl)}
 
 <template id="diagram-tpl">
 <svg class="diagram" viewBox="0 150 968 480" role="group" aria-label="Network diagram: six main Asia–Europe routes. FEN is late, with the hold-up at Colombo. NEX has no recent data. The other four are on time.">
-  <rect x="19" y="150" width="942" height="470" fill="url(#dots)"/>
+  <rect x="19" y="19" width="942" height="602" fill="url(#dots)"/>
   <circle class="halo" cx="392" cy="407" r="20" fill="#9a6400" opacity=".18"/>
   <g class="route" data-route="AGX" data-name="Asia–Gulf Express" data-s="on" tabindex="0" role="button" aria-label="AGX, Asia–Gulf Express: on time">
     <path class="hit" d="M40 393H130H260H387L545 235"/><path class="focus" d="M40 393H130H260H387L545 235"/>
@@ -565,7 +565,7 @@ footer{border-top:1px solid var(--grid);padding:64px var(--pr) 40px var(--pl)}
             <div class="card">
               <div class="card-h"><b>Routes, coloured by status</b><span class="note" style="margin-left:auto">10 of 40 ports</span><span class="toggle"><span class="on">Diagram</span><span>Map</span></span></div>
               <div class="dslot"></div>
-              <div class="legend"><span class="badge on"><svg class="i"><use href="#i-status-on-time"/></svg>On time · 4</span><span class="badge late"><svg class="i"><use href="#i-status-late"/></svg>Late · 1</span><span class="badge dis"><svg class="i"><use href="#i-status-disrupted"/></svg>Disrupted · 0</span><span class="badge nd"><svg class="i"><use href="#i-status-no-data"/></svg>No recent data · 1</span></div>
+              <div class="legend"><span class="badge on"><svg class="i"><use href="#i-status-on-time"/></svg>On time · 4</span><span class="badge late"><svg class="i"><use href="#i-status-late"/></svg>Late · 1</span><span class="badge dis"><svg class="i"><use href="#i-status-disrupted"/></svg>Disrupted · 0</span><span class="badge nd"><svg class="i"><use href="#i-status-no-data"/></svg>No recent data · 1</span><span class="hint">Thin = on time. A dot on a line = that route stops there; no dot = it sails past.</span></div>
             </div>
             <div class="rail-p">
               <div class="card"><div class="card-h"><b>Needs attention</b><span class="note">2</span></div>
@@ -807,6 +807,7 @@ const heroDiag=$('.hero .diagram'), demoDiag=$('.demo .diagram');
 if(heroDiag){ heroDiag.removeAttribute('role'); heroDiag.removeAttribute('aria-label');
   $$('.route',heroDiag).forEach(g=>{g.removeAttribute('tabindex');g.removeAttribute('role');g.style.pointerEvents='none';});
   $$('button',heroDiag).forEach(b=>b.tabIndex=-1);
+  heroDiag.setAttribute('viewBox','0 0 968 640');
   if(!RM) heroDiag.classList.add('intro'); }
 
 /* ---- menu ---- */
@@ -822,12 +823,12 @@ let heroScale=1;
 function layoutHero(){
   const W=stage.clientWidth;
   if(isSm()){
-    heroScale=.62; inner.style.transform=`scale(${heroScale})`; // measure
+    heroScale=.455; inner.style.transform=`scale(${heroScale})`; // measure
     const hold=$('.holdup',inner).getBoundingClientRect(), ir=inner.getBoundingClientRect();
     const rx=(hold.left+hold.width/2-ir.left)/heroScale, ry=(hold.top+hold.height/2-ir.top)/heroScale;
     inner.style.transform=`translate(${(W*.34-rx*heroScale).toFixed(1)}px,${(120-ry*heroScale).toFixed(1)}px) scale(${heroScale})`;
     win.style.height='';
-  } else { heroScale=Math.min(1,W/1056); inner.style.transform=`scale(${heroScale})`; win.style.height=(inner.offsetHeight*heroScale)+'px'; }
+  } else { heroScale=W/1440; inner.style.transform=`scale(${heroScale})`; win.style.height=(inner.offsetHeight*heroScale)+'px'; }
   placeTags(); placeBranch();
 }
 function rel(el){ const r=el.getBoundingClientRect(), s=stage.getBoundingClientRect(); return {x:r.left-s.left,y:r.top-s.top,w:r.width,h:r.height,cx:r.left-s.left+r.width/2,cy:r.top-s.top+r.height/2}; }
@@ -837,9 +838,10 @@ function placeTags(){
   const lines=[];
   $$('.tag',stage).forEach(t=>{
     const k=t.dataset.t, g=rel(tgt[k]); let x,y;
-    if(k==='hold'){ if(wide){x=-160;y=g.cy+110;} else {x=0;y=wr.h+20;} }
-    if(k==='rot'){ x=W-88; y=g.cy-170; t.style.display=wide?'':'none'; }
-    if(k==='plus4'){ x=W-28; y=g.cy+90; t.style.display=wide?'':'none'; }
+    const u=W/1056;
+    if(k==='hold'){ if(wide){x=-152;y=276*u;} else {x=0;y=wr.h+20;} }
+    if(k==='rot'){ x=977*u; y=36*u; t.style.display=wide?'':'none'; }
+    if(k==='plus4'){ x=1040*u; y=448*u; t.style.display=wide?'':'none'; }
     t.style.left=x+'px'; t.style.top=y+'px';
     if(t.style.display==='none') return;
     const tw=t.offsetWidth, th=t.offsetHeight;
@@ -853,7 +855,7 @@ function placeTags(){
 function placeBranch(){
   const br=$('.branch',stage), live=$('.live',stage), hr=hero.getBoundingClientRect(), sr=stage.getBoundingClientRect();
   const railX=parseFloat(getComputedStyle(hero.querySelector('.rail')).left)+1 + (hr.left-sr.left);
-  const by=isSm()?48:132*heroScale;
+  const by=isSm()?48:132*(stage.clientWidth/1056);
   const w=-railX+2, h=by+4;
   br.style.left=(railX-1)+'px'; br.style.top='0px'; br.setAttribute('width',w); br.setAttribute('height',h); br.style.width=w+'px'; br.style.height=h+'px';
   $('path',br).setAttribute('d',`M1 ${Math.max(0,by-70)}V${by-14}Q1 ${by} 15 ${by}H${w-1}`);
