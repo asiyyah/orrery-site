@@ -303,9 +303,20 @@ h2.title .serif{display:block}
 .pan-hint{display:none}
 @media (max-width:860px){
   .demo-head{padding-bottom:24px}
-  .js .demo-track{height:auto}
-  .js .demo-sticky{position:static;height:auto;padding:0 0 56px;opacity:1!important}
-  .tabs{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .js .demo-track{height:calc(100vh + 180vh);height:calc(100svh + 180svh)}
+  .js .demo-sticky{position:sticky;top:62px;height:calc(100vh - 62px);height:calc(100svh - 62px);display:flex;flex-direction:column;justify-content:flex-start;padding:8px 0 12px;overflow:hidden}
+  .js .demo-sticky .panel{flex:1;min-height:0;padding-top:12px;gap:12px}
+  .js .demo-sticky .side{padding:0;flex:none;order:-1}
+  .js .demo-sticky .side .step{margin-bottom:4px}
+  .js .demo-sticky .side h3{margin-bottom:0;font-size:20px}
+  .js .demo-sticky #d-a,.js .demo-sticky .next{display:none}
+  .js .demo-sticky>div>div:first-child{min-height:0}
+  .js .demo-sticky .view{overflow:hidden}
+  .js .demo-sticky .view .stage{transform-origin:0 0}
+  .js .demo-sticky .trip small+small{display:none}
+  .js .demo-sticky table.stops td:nth-child(2){display:none}
+  .js .demo-sticky .journey{display:none}
+  .tabs{grid-template-columns:repeat(4,minmax(0,1fr));flex:none}
   .tab{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:10px 6px;border-left:0}
   .tab:first-child{padding-left:0}
   .tab .n{padding:0;font-size:11px}.tab .q{display:none}.tab .t{font-size:14px}
@@ -505,6 +516,8 @@ footer{border-top:1px solid var(--grid);padding:64px var(--pr) 40px var(--pl)}
   table.stops,table.stops tbody{display:block}
   table.stops tr{display:grid;grid-template-columns:1fr auto;grid-template-areas:"stop chg" "what what" "plan now";gap:4px 12px;padding:10px 8px;border-bottom:1px solid var(--p-line)}
   table.stops td{border:0;padding:0}
+  table.stops tr.here{background:var(--late-tint);border-radius:6px}
+  table.stops tr.here td{background:none}
   table.stops td:nth-child(1){grid-area:stop}table.stops td:nth-child(2){grid-area:what;color:var(--p-muted)}
   table.stops td:nth-child(3){grid-area:plan}table.stops td:nth-child(3)::before{content:"Planned ";color:var(--p-muted)}
   table.stops td:nth-child(4){grid-area:now}table.stops td:nth-child(4) b{display:inline}table.stops td:nth-child(4)::before{content:"Now ";color:var(--p-muted)}
@@ -1072,8 +1085,13 @@ function setStep(i){ if(i===cur) return; cur=i;
   centerView(); moveInd();
   if(isSm()) tabs[i].scrollIntoView({inline:'nearest',block:'nearest'});
 }
-function centerView(){ const v=$('.view'); if(v) v.scrollTo({left:0,top:0}); }
-const pinned=()=>!RM&&!isSm();
+function centerView(){ const v=$('.view'); if(!v) return; v.scrollTo({left:0,top:0}); fitView(); }
+function fitView(){ const v=$('.view'), st=$('.stage.on',v); if(!v||!st) return; st.style.transform=''; v.style.height='';
+  if(!(pinned()&&isSm())) return;
+  const sr=sticky.getBoundingClientRect(), vr=v.getBoundingClientRect(); const avail=sr.bottom-vr.top-14; if(avail<=0) return;
+  const nat=st.offsetHeight+16; const k=Math.max(.62,Math.min(1,avail/nat)); st.style.transform=k<1?`scale(${k.toFixed(3)})`:''; if(k<1) st.style.width=(100/k).toFixed(2)+'%'; else st.style.width='';
+  v.style.height=Math.min(avail,nat*k+2)+'px'; }
+const pinned=()=>!RM;
 const stepLen=()=>isSm()?.5:.7;
 function trackTop(){ return track.getBoundingClientRect().top+window.scrollY; }
 function goStep(i,how){ viaKey=how==='key'; if(pinned()){ const y=trackTop()-navH()+i*stepLen()*vh()+(i?6:0); window.scrollTo({top:y,behavior:(RM||viaKey)?'auto':'smooth'}); } setStep(i); setTimeout(()=>{viaKey=false;},60); }
