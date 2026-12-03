@@ -28,6 +28,7 @@
 *{box-sizing:border-box}
 html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+html,body{overflow-x:clip}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:17px;line-height:1.5;-webkit-font-smoothing:antialiased}
 a{color:inherit}
 button{font:inherit;color:inherit}
@@ -98,7 +99,7 @@ h2.title .serif{display:block}
 .intro-row p{max-width:480px;margin:8px 0 0;color:var(--ink-soft);font-size:18px;line-height:1.55}
 .rule{height:1px;background:var(--grid);margin:64px 0 0;border:0}
 @media (max-width:860px){
-  .sec{padding:64px 20px 80px var(--pl)}
+  .sec{padding:48px 20px 56px var(--pl)}
   .intro-row{flex-direction:column;gap:20px}
   .intro-row p{font-size:16px;margin:0}
   h2.title{font-size:32px}
@@ -137,15 +138,15 @@ h2.title .serif{display:block}
 .branch{position:absolute;pointer-events:none;overflow:visible}
 .live{position:absolute;font-family:var(--mono);font-size:11px;font-weight:500;letter-spacing:.08em;color:var(--ink-soft)}
 @media (max-width:860px){
-  .hero{text-align:left;padding-top:40px;padding-bottom:96px}
+  .hero{text-align:left;padding-top:40px;padding-bottom:48px}
   .hero-label{position:static;margin:0 0 24px}
   .hero .stop.first{top:44px}
   .hero h1{margin:0;font-size:40px;line-height:1.1}
   .hero .lede{margin:24px 0 0;font-size:16px}
   .hero .actions{flex-direction:column;align-items:stretch}
-  .hero-stage{margin-top:24px}
-  .window{height:300px;border-radius:12px}
-  .tag.hide-sm{display:none}
+  .hero-stage{margin-top:64px;margin-bottom:48px}
+  .window{border-radius:10px}
+  .tag{font-size:9px;padding:4px 7px;letter-spacing:.04em}
 }
 
 /* ---------- Product UI (inside windows and demo) ---------- */
@@ -302,23 +303,19 @@ h2.title .serif{display:block}
 .pan-hint{display:none}
 @media (max-width:860px){
   .demo-head{padding-bottom:24px}
-  .js .demo-track{height:calc(100vh + 200vh)}
-  .js .demo-sticky{top:62px;height:calc(100vh - 62px);justify-content:flex-start;padding-top:8px}
-  .tabs{display:flex;overflow-x:auto;scrollbar-width:none;margin-right:-20px}
-  .tabs::-webkit-scrollbar{display:none}
-  .tab{display:flex;align-items:center;gap:8px;padding:12px 16px;border-left:0;flex:none}
+  .js .demo-track{height:auto}
+  .js .demo-sticky{position:static;height:auto;padding:0 0 56px;opacity:1!important}
+  .tabs{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .tab{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:10px 6px;border-left:0}
   .tab:first-child{padding-left:0}
-  .tab .n{padding:0}.tab .q{display:none}.tab .t{font-size:16px}
+  .tab .n{padding:0;font-size:11px}.tab .q{display:none}.tab .t{font-size:14px}
   .tab[aria-selected=true]{background:none}
-  .panel{display:flex;flex-direction:column-reverse;gap:16px;padding:16px 0 0;height:auto;min-height:0;background:none;border:0}
+  .panel{display:flex;flex-direction:column;gap:16px;padding:16px 0 0;height:auto;min-height:0;background:none;border:0}
   .side h3{font-size:22px}.side p{font-size:15px}
   .side .kbd{display:none}
   .next{margin-top:16px;padding-top:14px}
-  .view{height:min(300px,38vh);padding:8px}
-  .pan-hint{display:flex;align-items:center;gap:6px;color:var(--ink-soft);margin:8px 0 0}
-  .pan-hint .i{width:14px;height:14px}
-  .side .next{display:none}
-  .v-wide{min-width:760px}
+  .view{height:auto;overflow:visible;padding:8px}
+  .pan-hint{display:none}
   .rule{margin-top:40px}
 }
 /* step views */
@@ -485,6 +482,46 @@ footer{border-top:1px solid var(--grid);padding:64px var(--pr) 40px var(--pl)}
   .tvis-inline .facts,.tvis-inline .cstats{grid-template-columns:1fr}
   .tvis-inline .mrow{grid-template-columns:110px 1fr}
   .tvis-inline .mrow small{display:none}
+}
+
+/* ---------- phone: product views fit the screen ---------- */
+.m-callout{display:none}
+@media (max-width:860px){
+  .demo .diagram foreignObject{display:none}
+  .m-callout{display:block;position:static;width:auto;margin-top:8px}
+  .stage .card{padding:14px}
+  .card-h{flex-wrap:wrap}
+  .card-h .note{display:none}
+  .legend .hint{display:none}
+  .rhead{flex-direction:column;gap:6px}
+  .rhead>div[style]{text-align:left!important}
+  .rhead .meta[style]{justify-content:flex-start!important}
+  .axis{display:none}
+  .trip{grid-template-columns:1fr;gap:8px}
+  .trip .pl{justify-self:start}
+  .more{flex-wrap:wrap}
+  .more .pl{margin:0}
+  table.stops thead{display:none}
+  table.stops,table.stops tbody{display:block}
+  table.stops tr{display:grid;grid-template-columns:1fr auto;grid-template-areas:"stop chg" "what what" "plan now";gap:4px 12px;padding:10px 8px;border-bottom:1px solid var(--p-line)}
+  table.stops td{border:0;padding:0}
+  table.stops td:nth-child(1){grid-area:stop}table.stops td:nth-child(2){grid-area:what;color:var(--p-muted)}
+  table.stops td:nth-child(3){grid-area:plan}table.stops td:nth-child(3)::before{content:"Planned ";color:var(--p-muted)}
+  table.stops td:nth-child(4){grid-area:now}table.stops td:nth-child(4) b{display:inline}table.stops td:nth-child(4)::before{content:"Now ";color:var(--p-muted)}
+  table.stops td:nth-child(5){grid-area:chg}
+  .answer{font-size:16px}
+  .facts{grid-template-columns:1fr}
+  .journey{grid-template-columns:1fr;gap:10px}
+  .journey::before{display:none}
+  .journey div{padding:0 0 0 18px}
+  .journey div::before{top:3px}
+  .copy-btn{white-space:nowrap}
+  .tvis-inline .answer{font-size:15px}
+  .tvis-inline .facts,.tvis-inline .journey{display:none}
+  .tvis-inline .cstats{grid-template-columns:repeat(3,minmax(0,1fr));font-size:10px}
+  .tvis-inline .cstats b{font-size:17px}
+  .tvis-inline .mrow{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  .tvis-inline .tp-top .mono{font-size:10px}
 }
 
 /* hero intro draw + reduced motion overrides */
@@ -719,7 +756,7 @@ footer{border-top:1px solid var(--grid);padding:64px var(--pr) 40px var(--pl)}
       <div class="panel" id="panel" role="tabpanel" aria-labelledby="tab-0">
         <div>
           <div class="view p">
-            <div class="stage on" data-stage="0"><div class="card v-wide"><div class="card-h"><b>Routes, coloured by status</b><span class="note" style="margin-left:auto">10 of 40 ports</span><span class="toggle"><span class="on">Diagram</span><span>Map</span></span></div><div class="dslot"></div><div class="legend"><span class="badge on"><svg class="i"><use href="#i-status-on-time"/></svg>On time · 4</span><span class="badge late"><svg class="i"><use href="#i-status-late"/></svg>Late · 1</span><span class="badge nd"><svg class="i"><use href="#i-status-no-data"/></svg>No recent data · 1</span><span class="hint">Thin = on time. A dot on a line = that route stops there.</span></div></div></div>
+            <div class="stage on" data-stage="0"><div class="card v-wide"><div class="card-h"><b>Routes, coloured by status</b><span class="note" style="margin-left:auto">10 of 40 ports</span><span class="toggle"><span class="on">Diagram</span><span>Map</span></span></div><div class="dslot"></div><div class="callout m-callout"><div class="t"><span class="badge late"><svg class="i"><use href="#i-status-late"/></svg>Late</span><b>FEN</b></div><h4>Far East–North Europe</h4><p>3 of this route’s 11 trips are running late. The hold-up starts at Colombo.</p><button class="pl" type="button" data-go="1">See the 3 late trips <svg class="i"><use href="#i-arrow-right"/></svg></button></div><div class="legend"><span class="badge on"><svg class="i"><use href="#i-status-on-time"/></svg>On time · 4</span><span class="badge late"><svg class="i"><use href="#i-status-late"/></svg>Late · 1</span><span class="badge nd"><svg class="i"><use href="#i-status-no-data"/></svg>No recent data · 1</span><span class="hint">Thin = on time. A dot on a line = that route stops there.</span></div></div></div>
             <div class="stage" data-stage="1"><div class="card v-wide">
               <div class="rhead"><div><span class="code">FEN</span><h4>Far East–North Europe</h4><div class="meta">Shanghai <svg class="i" aria-label="to"><use href="#i-arrow-right"/></svg> Hamburg · 8 stops · 11 trips under way</div></div><div style="text-align:right"><span class="badge late"><svg class="i"><use href="#i-status-late"/></svg>Late</span><div class="meta" style="justify-content:flex-end;margin-top:4px">3 of 11 trips late</div></div></div>
               <div class="axis" aria-label="Stops on this route"><span>Shanghai</span><span>Ningbo</span><span>Singapore</span><span class="hold">Colombo</span><span>Port Said</span><span>Algeciras</span><span>Rotterdam</span><span>Hamburg</span></div>
@@ -923,13 +960,7 @@ const dots=$('.dotfield');
 let heroScale=1;
 function layoutHero(){
   const W=stage.clientWidth;
-  if(isSm()){
-    heroScale=.455; inner.style.transform=`scale(${heroScale})`; // measure
-    const hold=$('.holdup',inner).getBoundingClientRect(), ir=inner.getBoundingClientRect();
-    const rx=(hold.left+hold.width/2-ir.left)/heroScale, ry=(hold.top+hold.height/2-ir.top)/heroScale;
-    inner.style.transform=`translate(${(W*.34-rx*heroScale).toFixed(1)}px,${(120-ry*heroScale).toFixed(1)}px) scale(${heroScale})`;
-    win.style.height='';
-  } else { heroScale=W/1440; inner.style.transform=`scale(${heroScale})`; win.style.height=(inner.offsetHeight*heroScale)+'px'; }
+  { heroScale=W/1440; inner.style.transform=`scale(${heroScale})`; win.style.height=(inner.offsetHeight*heroScale)+'px'; }
   placeTags(); placeBranch();
 }
 function rel(el){ const r=el.getBoundingClientRect(), s=stage.getBoundingClientRect(); return {x:r.left-s.left,y:r.top-s.top,w:r.width,h:r.height,cx:r.left-s.left+r.width/2,cy:r.top-s.top+r.height/2}; }
@@ -940,10 +971,13 @@ const geo={};
 function placeTags(){
   const W=stage.clientWidth, wr=rel(win), wide=window.innerWidth>=1280, u=W/1056; const svg=$('.tag-lines',stage); let html='';
   $$('.tag',stage).forEach(t=>{ const k=t.dataset.t, T=TAGS[k], g=rel($(T.sel,inner));
-    const show=k==='hold'||wide; t.style.display=show?'':'none'; if(!show){ geo[k]=null; return; }
-    const x=k==='hold'&&!wide?0:T.x*u, y=k==='hold'&&!wide?wr.h+20:T.y*u;
+    t.style.display='';
+    const tw=t.offsetWidth, th=t.offsetHeight; let x,y;
+    if(wide){ x=T.x*u; y=T.y*u; }
+    else if(k==='rot'){ x=W-tw; y=-th-14; }
+    else if(k==='hold'){ x=0; y=wr.h+14; }
+    else { x=Math.max(W-tw,0); y=wr.h+14+(W<tw*2+16?th+10:0); }
     t.style.left=x+'px'; t.style.top=y+'px';
-    const tw=t.offsetWidth, th=t.offsetHeight;
     const cand=[[x,y+th/2],[x+tw,y+th/2],[x+24,y],[x+24,y+th],[x+tw-24,y],[x+tw-24,y+th]];
     let best=cand[0],bd=1e9; for(const c of cand){ const d=Math.hypot(c[0]-g.cx,c[1]-g.cy); if(d<bd){bd=d;best=c;} }
     const gx=clamp(g.cx,wr.x+4,wr.x+wr.w-4), gy=clamp(g.cy,wr.y+4,wr.y+wr.h-4);
@@ -959,7 +993,7 @@ function driftTags(){ if(RM) return; const sy=window.scrollY;
 function placeBranch(){
   const br=$('.branch',stage), live=$('.live',stage), hr=hero.getBoundingClientRect(), sr=stage.getBoundingClientRect();
   const railX=parseFloat(getComputedStyle(hero.querySelector('.rail')).left)+1 + (hr.left-sr.left);
-  const by=isSm()?48:132*(stage.clientWidth/1056);
+  const by=132*(stage.clientWidth/1056);
   const w=-railX+2, h=by+4;
   br.style.left=(railX-1)+'px'; br.style.top='0px'; br.setAttribute('width',w); br.setAttribute('height',h); br.style.width=w+'px'; br.style.height=h+'px';
   $('path',br).setAttribute('d',`M1 ${Math.max(0,by-70)}V${by-14}Q1 ${by} 15 ${by}H${w-1}`);
@@ -1038,8 +1072,8 @@ function setStep(i){ if(i===cur) return; cur=i;
   centerView(); moveInd();
   if(isSm()) tabs[i].scrollIntoView({inline:'nearest',block:'nearest'});
 }
-function centerView(){ const v=$('.view'); if(!isSm()||cur!==0){ v.scrollTo({left:0,top:0}); return; } const h=$('.holdup',v); if(!h) return; const hr=h.getBoundingClientRect(), vr=v.getBoundingClientRect(); v.scrollLeft+=hr.left-vr.left-v.clientWidth*.35; v.scrollTop+=hr.top-vr.top-v.clientHeight*.4; }
-const pinned=()=>!RM;
+function centerView(){ const v=$('.view'); if(v) v.scrollTo({left:0,top:0}); }
+const pinned=()=>!RM&&!isSm();
 const stepLen=()=>isSm()?.5:.7;
 function trackTop(){ return track.getBoundingClientRect().top+window.scrollY; }
 function goStep(i,how){ viaKey=how==='key'; if(pinned()){ const y=trackTop()-navH()+i*stepLen()*vh()+(i?6:0); window.scrollTo({top:y,behavior:(RM||viaKey)?'auto':'smooth'}); } setStep(i); setTimeout(()=>{viaKey=false;},60); }
@@ -1078,7 +1112,8 @@ function onScroll(){ ticking=false; const H=vh();
   if(words.length&&!RM){ const r=rv.getBoundingClientRect(); const p=clamp((H*.8-r.top)/(r.height+H*.3),0,1); const n=Math.round(p*words.length); words.forEach((w,i)=>w.classList.toggle('on',i<n)); }
   if(heroVisible) driftTags();
   if(!isSm()){ let a=0; titems.forEach((t,i)=>{ if(t.getBoundingClientRect().top<H*.5) a=i; }); setTeam(a); }
-  if(how&&!RM){ const ol=$('.levels:not(.lbl2)',how).getBoundingClientRect(); const p=clamp((H*.62-ol.top)/ol.height,0,.999); const a=ol.top<H*.62?Math.floor(p*4):-1; levels.forEach(l=>l.classList.toggle('on',+l.dataset.l<=a)); ads.forEach(d=>d.classList.toggle('on',+d.dataset.l<=a)); }
+  if(how&&!RM&&isSm()){ const fg=$('.orbit',how).getBoundingClientRect(); if(fg.top<H*.7&&!how.dataset.played){ how.dataset.played='1'; [0,1,2,3].forEach(i=>setTimeout(()=>{ levels.forEach(l=>{ if(+l.dataset.l<=i) l.classList.add('on'); }); ads.forEach(d=>{ if(+d.dataset.l<=i) d.classList.add('on'); }); },300+i*450)); } }
+  else if(how&&!RM){ const ol=$('.levels:not(.lbl2)',how).getBoundingClientRect(); const p=clamp((H*.62-ol.top)/ol.height,0,.999); const a=ol.top<H*.62?Math.floor(p*4):-1; levels.forEach(l=>l.classList.toggle('on',+l.dataset.l<=a)); ads.forEach(d=>d.classList.toggle('on',+d.dataset.l<=a)); }
   if(pinned()){ const d=window.scrollY+navH()-trackTop(), L=stepLen()*H; const i=d<L?0:d<2*L?1:d<3*L?2:3; if(d>-H) setStep(i);
     const f=clamp((d-(3*L+.3*H))/(.3*H),0,1); sticky.style.opacity=(1-.4*f).toFixed(2); }
 }
