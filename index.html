@@ -558,6 +558,12 @@ footer{border-top:1px solid var(--grid);padding:64px var(--pr) 40px var(--pl)}
 .in .mini .ln,.nojs .mini .ln,.rm .mini .ln{clip-path:inset(0 0 0 0)}
 .mini .ln{stroke-dasharray:none;stroke-dashoffset:0}
 
+.proto-link{position:relative;margin:16px 0 0;font-size:14px;color:var(--ink-soft)}
+.hero .proto-link{text-align:center}
+.side-proto{margin-top:20px;padding-top:16px;border-top:1px solid var(--grid)}
+.proto-link .link{display:inline-flex;align-items:center;gap:6px}
+@media (max-width:860px){.side-proto{display:none}}
+
 </style>
 </head>
 <body>
@@ -667,6 +673,7 @@ footer{border-top:1px solid var(--grid);padding:64px var(--pr) 40px var(--pl)}
     <a class="btn btn-primary" href="#cta">Book a walkthrough</a>
     <a class="btn btn-ghost" href="#demo">Try the demo <svg class="i" aria-hidden="true"><use href="#i-arrow-down"/></svg></a>
   </div>
+  <p class="proto-link">Or <a class="link" href="https://orrery-app-green.vercel.app/" target="_blank" rel="noopener">open the working prototype <svg class="i" aria-hidden="true"><use href="#i-external-link"/></svg><span class="sr">(opens in a new tab)</span></a></p>
   <div class="hero-stage">
     <svg class="branch" aria-hidden="true"><path fill="none" stroke="#b9b9b3" stroke-width="2"/><circle r="6" fill="#fff" stroke="#121314" stroke-width="2"/></svg>
     <span class="live" aria-hidden="true">LIVE</span>
@@ -807,6 +814,7 @@ footer{border-top:1px solid var(--grid);padding:64px var(--pr) 40px var(--pl)}
           <p id="d-a">Six routes, one amber. Everything that’s fine is drawn thin and quiet, so the problem is the first thing you see.</p>
           <div class="next" aria-live="polite"><span class="mono">What you’d do next</span><p id="d-n">Open the amber route to see which of its 11 trips are late, and where the delay starts.</p></div>
           <p class="kbd">Keyboard: Tab to a route, Enter to open it, Esc to go back a level.</p>
+          <p class="proto-link side-proto">Want to click around yourself? <a class="link" href="https://orrery-app-green.vercel.app/" target="_blank" rel="noopener">Open the full prototype <svg class="i" aria-hidden="true"><use href="#i-external-link"/></svg><span class="sr">(opens in a new tab)</span></a></p>
         </div>
       </div>
     </div>
